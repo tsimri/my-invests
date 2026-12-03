@@ -1,0 +1,25 @@
+{
+  "app": {
+    "name": "my-invests"
+  },
+  "language": {
+    "label": "Język",
+    "pl": "Polski",
+    "en": "English"
+  },
+  "portfolios": {
+    "title": "Portfele",
+    "empty": "Nie masz jeszcze portfeli. Utwórz pierwszy poniżej.",
+    "newName": "Nazwa portfela",
+    "create": "Utwórz portfel",
+    "count_one": "{{count}} portfel",
+    "count_few": "{{count}} portfele",
+    "count_many": "{{count}} portfeli",
+    "count_other": "{{count}} portfela"
+  },
+  "errors": {
+    "portfolio_name_required": "Podaj nazwę portfela.",
+    "portfolio_name_taken": "Portfel o tej nazwie już istnieje.",
+    "unexpected": "Coś poszło nie tak: {{message}}"
+  }
+}

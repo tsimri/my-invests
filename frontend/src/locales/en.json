@@ -1,0 +1,23 @@
+{
+  "app": {
+    "name": "my-invests"
+  },
+  "language": {
+    "label": "Language",
+    "pl": "Polski",
+    "en": "English"
+  },
+  "portfolios": {
+    "title": "Portfolios",
+    "empty": "No portfolios yet. Create the first one below.",
+    "newName": "Portfolio name",
+    "create": "Create portfolio",
+    "count_one": "{{count}} portfolio",
+    "count_other": "{{count}} portfolios"
+  },
+  "errors": {
+    "portfolio_name_required": "Enter a portfolio name.",
+    "portfolio_name_taken": "A portfolio with this name already exists.",
+    "unexpected": "Something went wrong: {{message}}"
+  }
+}

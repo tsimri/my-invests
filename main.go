@@ -1,0 +1,76 @@
+package main
+
+import (
+	"embed"
+	"fmt"
+	"log"
+	"os"
+	"path/filepath"
+
+	"github.com/wailsapp/wails/v3/pkg/application"
+
+	"my-invests/internal/portfolio"
+	"my-invests/internal/settings"
+	"my-invests/internal/storage"
+)
+
+const appName = "my-invests"
+
+//go:embed all:frontend/dist
+var assets embed.FS
+
+func main() {
+	dbPath, err := databasePath()
+	if err != nil {
+		log.Fatal(err)
+	}
+	db, err := storage.Open(dbPath)
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer db.Close()
+
+	app := application.New(application.Options{
+		Name:        appName,
+		Description: "Local-first investment portfolio tracker",
+		Services: []application.Service{
+			application.NewService(portfolio.NewService(db)),
+			application.NewService(settings.NewService(db)),
+		},
+		Assets: application.AssetOptions{
+			Handler: application.AssetFileServerFS(assets),
+		},
+		Mac: application.MacOptions{
+			ApplicationShouldTerminateAfterLastWindowClosed: true,
+		},
+	})
+
+	app.Window.NewWithOptions(application.WebviewWindowOptions{
+		Title:     appName,
+		Width:     1280,
+		Height:    800,
+		MinWidth:  900,
+		MinHeight: 600,
+		URL:       "/",
+	})
+
+	if err := app.Run(); err != nil {
+		log.Fatal(err)
+	}
+}
+
+// MY_INVESTS_DB lets you run the app against a separate database, e.g. demo data.
+func databasePath() (string, error) {
+	if path := os.Getenv("MY_INVESTS_DB"); path != "" {
+		return path, nil
+	}
+	configDir, err := os.UserConfigDir()
+	if err != nil {
+		return "", fmt.Errorf("locate user config dir: %w", err)
+	}
+	dir := filepath.Join(configDir, appName)
+	if err := os.MkdirAll(dir, 0o700); err != nil {
+		return "", fmt.Errorf("create data dir %s: %w", dir, err)
+	}
+	return filepath.Join(dir, appName+".db"), nil
+}

@@ -1,0 +1,13 @@
+[Desktop Entry]
+Version=1.0
+Name=my-invests
+Comment=Local-first investment portfolio tracker
+# The Exec line includes %u to pass the URL to the application
+Exec=/usr/local/bin/my-invests %u
+Terminal=false
+Type=Application
+Icon=my-invests
+Categories=Utility;
+StartupWMClass=my-invests
+
+ 
