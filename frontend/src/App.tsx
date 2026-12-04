@@ -4,6 +4,7 @@ import { Type } from "../bindings/my-invests/internal/operation/models";
 import { Portfolio } from "../bindings/my-invests/internal/portfolio/models";
 import { List as ListPortfolios } from "../bindings/my-invests/internal/portfolio/service";
 import { PortfolioSwitcher } from "./components/PortfolioSwitcher";
+import { MarketSuggestions } from "./components/MarketSuggestions";
 import { PortfolioView } from "./components/PortfolioView";
 import { QuickAction, QuickAddMenu } from "./components/QuickAddMenu";
 import { Section, Sidebar } from "./components/Sidebar";
@@ -43,6 +44,7 @@ function App() {
 
   return (
     <div className="app">
+      <MarketSuggestions />
       <Sidebar active={section} disabled={!selected} onChange={setSection} />
       <div className="workspace">
         <header className="topbar">

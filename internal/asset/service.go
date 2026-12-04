@@ -16,6 +16,7 @@ var (
 	ErrInvalidKind     = errors.New("asset_kind_invalid")
 	ErrInvalidCurrency = errors.New("asset_currency_invalid")
 	ErrSymbolTaken     = errors.New("asset_symbol_taken")
+	ErrNotFound        = errors.New("asset_not_found")
 )
 
 var currencyPattern = regexp.MustCompile(`^[A-Z]{3}$`)
@@ -46,6 +47,8 @@ type Asset struct {
 	Name     string `json:"name"`
 	Symbol   string `json:"symbol"`
 	Currency string `json:"currency"`
+	// Market is the exchange, e.g. "GPW"; empty for assets not traded on one.
+	Market string `json:"market"`
 }
 
 type Service struct {
@@ -57,7 +60,7 @@ func NewService(db *sql.DB) *Service {
 }
 
 func (s *Service) List() ([]Asset, error) {
-	rows, err := s.db.Query(`SELECT id, kind, name, symbol, currency FROM assets ORDER BY name COLLATE NOCASE`)
+	rows, err := s.db.Query(`SELECT id, kind, name, symbol, currency, market FROM assets ORDER BY name COLLATE NOCASE`)
 	if err != nil {
 		return nil, fmt.Errorf("list assets: %w", err)
 	}
@@ -66,7 +69,7 @@ func (s *Service) List() ([]Asset, error) {
 	assets := []Asset{}
 	for rows.Next() {
 		var a Asset
-		if err := rows.Scan(&a.ID, &a.Kind, &a.Name, &a.Symbol, &a.Currency); err != nil {
+		if err := rows.Scan(&a.ID, &a.Kind, &a.Name, &a.Symbol, &a.Currency, &a.Market); err != nil {
 			return nil, fmt.Errorf("scan asset: %w", err)
 		}
 		assets = append(assets, a)
@@ -74,12 +77,13 @@ func (s *Service) List() ([]Asset, error) {
 	return assets, rows.Err()
 }
 
-func (s *Service) Create(kind Kind, name, symbol, currency string) (Asset, error) {
+func (s *Service) Create(kind Kind, name, symbol, currency, market string) (Asset, error) {
 	a := Asset{
 		Kind:     kind,
 		Name:     strings.TrimSpace(name),
 		Symbol:   strings.TrimSpace(symbol),
 		Currency: strings.ToUpper(strings.TrimSpace(currency)),
+		Market:   strings.TrimSpace(market),
 	}
 	switch {
 	case !kind.Valid():
@@ -92,7 +96,8 @@ func (s *Service) Create(kind Kind, name, symbol, currency string) (Asset, error
 		return Asset{}, ErrInvalidCurrency
 	}
 
-	result, err := s.db.Exec(`INSERT INTO assets (kind, name, symbol, currency) VALUES (?, ?, ?, ?)`, a.Kind, a.Name, a.Symbol, a.Currency)
+	result, err := s.db.Exec(`INSERT INTO assets (kind, name, symbol, currency, market) VALUES (?, ?, ?, ?, ?)`,
+		a.Kind, a.Name, a.Symbol, a.Currency, a.Market)
 	if storage.IsUniqueViolation(err) {
 		return Asset{}, ErrSymbolTaken
 	}
@@ -103,4 +108,27 @@ func (s *Service) Create(kind Kind, name, symbol, currency string) (Asset, error
 		return Asset{}, fmt.Errorf("read new asset id: %w", err)
 	}
 	return a, nil
+}
+
+// Update changes how an asset is classified. Name, symbol and currency stay
+// fixed because recorded prices and operations refer to them.
+func (s *Service) Update(id int64, kind Kind, market string) error {
+	if !kind.Valid() {
+		return ErrInvalidKind
+	}
+	result, err := s.db.Exec(`UPDATE assets SET kind = ?, market = ? WHERE id = ?`, kind, strings.TrimSpace(market), id)
+	if storage.IsUniqueViolation(err) {
+		return ErrSymbolTaken
+	}
+	if err != nil {
+		return fmt.Errorf("update asset %d: %w", id, err)
+	}
+	n, err := result.RowsAffected()
+	if err != nil {
+		return err
+	}
+	if n == 0 {
+		return ErrNotFound
+	}
+	return nil
 }

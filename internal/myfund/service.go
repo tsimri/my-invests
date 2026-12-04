@@ -36,6 +36,8 @@ type ImportRequest struct {
 	PortfolioID int64                 `json:"portfolioId"`
 	Accounts    []AccountChoice       `json:"accounts"`
 	AssetKinds  map[string]asset.Kind `json:"assetKinds"`
+	// AssetMarkets overrides the guessed market of new assets, keyed by myfund name.
+	AssetMarkets map[string]string `json:"assetMarkets"`
 	// Assignments overrides the suggested account of an operation, keyed by OperationPlan.Key.
 	Assignments map[string]string `json:"assignments"`
 }
@@ -89,7 +91,8 @@ func (s *Service) markExisting(preview *Preview, portfolioID int64) error {
 	}
 	for i := range preview.Assets {
 		a := &preview.Assets[i]
-		err := s.db.QueryRow(`SELECT id, kind FROM assets WHERE symbol = ? ORDER BY id LIMIT 1`, a.Symbol).Scan(&a.ExistingAssetID, &a.Kind)
+		err := s.db.QueryRow(`SELECT id, kind, market FROM assets WHERE symbol = ? ORDER BY id LIMIT 1`, a.Symbol).
+			Scan(&a.ExistingAssetID, &a.Kind, &a.Market)
 		if err != nil && !errors.Is(err, sql.ErrNoRows) {
 			return fmt.Errorf("find asset %q: %w", a.Symbol, err)
 		}
@@ -144,6 +147,9 @@ func (s *Service) Import(req ImportRequest) (ImportResult, error) {
 	for _, a := range preview.Assets {
 		if kind, ok := req.AssetKinds[a.MyfundName]; ok && a.ExistingAssetID == 0 {
 			a.Kind = kind
+		}
+		if market, ok := req.AssetMarkets[a.MyfundName]; ok && a.ExistingAssetID == 0 {
+			a.Market = strings.TrimSpace(market)
 		}
 		assets[a.MyfundName] = a
 	}
@@ -242,8 +248,8 @@ func validateChoices(req ImportRequest, preview Preview) (map[string]AccountChoi
 }
 
 func insertAsset(tx *sql.Tx, a AssetPlan) (int64, error) {
-	result, err := tx.Exec(`INSERT INTO assets (kind, name, symbol, currency) VALUES (?, ?, ?, ?)`,
-		a.Kind, a.Name, a.Symbol, a.Currency)
+	result, err := tx.Exec(`INSERT INTO assets (kind, name, symbol, currency, market) VALUES (?, ?, ?, ?, ?)`,
+		a.Kind, a.Name, a.Symbol, a.Currency, a.Market)
 	if err != nil {
 		return 0, fmt.Errorf("create asset %q: %w", a.Symbol, err)
 	}

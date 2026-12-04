@@ -58,6 +58,7 @@ type AssetPlan struct {
 	Name            string     `json:"name"`
 	Kind            asset.Kind `json:"kind"`
 	Currency        string     `json:"currency"`
+	Market          string     `json:"market"`
 	ExistingAssetID int64      `json:"existingAssetId"`
 }
 
@@ -243,7 +244,24 @@ func classifyAsset(myfundName, currency string) AssetPlan {
 	case strings.Contains(lower, "moneta") || strings.Contains(lower, "sztabka") || tokens(lower)["oz"]:
 		plan.Kind = asset.KindMetal
 	}
+	if plan.Kind == asset.KindStock || plan.Kind == asset.KindETF {
+		plan.Market = guessMarket(plan.Kind, plan.Symbol)
+	}
 	return plan
+}
+
+// myfund marks foreign listings with a Yahoo-style suffix. A plain ticker is
+// usually GPW, but US stocks look the same, so the user confirms it.
+var marketSuffixes = map[string]string{".AS": "Amsterdam", ".DE": "Xetra", ".PA": "Paris", ".L": "LSE", ".MI": "Milan"}
+
+func guessMarket(kind asset.Kind, symbol string) string {
+	if dot := strings.LastIndex(symbol, "."); dot > 0 {
+		return marketSuffixes[strings.ToUpper(symbol[dot:])]
+	}
+	if kind == asset.KindStock {
+		return "GPW"
+	}
+	return ""
 }
 
 func tokens(s string) map[string]bool {

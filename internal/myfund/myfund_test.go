@@ -154,16 +154,17 @@ func TestBuildPreviewClassifiesAssetsAndAccounts(t *testing.T) {
 	wantAssets := map[string]struct {
 		symbol string
 		kind   asset.Kind
+		market string
 	}{
-		"EDO0134": {"EDO0134", asset.KindTreasuryBond},
-		"Vanguard FTSE All-World UCITS ETF Accumulation (VWCE.DE)": {"VWCE.DE", asset.KindETF},
-		"IFIRMA (IFI)": {"IFI", asset.KindStock},
-		"Złota moneta Maple Leaf (Liść Klonu), 1/2 oz": {"Złota moneta Maple Leaf (Liść Klonu), 1/2 oz", asset.KindMetal},
+		"EDO0134": {"EDO0134", asset.KindTreasuryBond, ""},
+		"Vanguard FTSE All-World UCITS ETF Accumulation (VWCE.DE)": {"VWCE.DE", asset.KindETF, "Xetra"},
+		"IFIRMA (IFI)": {"IFI", asset.KindStock, "GPW"},
+		"Złota moneta Maple Leaf (Liść Klonu), 1/2 oz": {"Złota moneta Maple Leaf (Liść Klonu), 1/2 oz", asset.KindMetal, ""},
 	}
 	for _, a := range p.Assets {
 		want, ok := wantAssets[a.MyfundName]
-		if ok && (a.Symbol != want.symbol || a.Kind != want.kind) {
-			t.Errorf("%s: got %s/%s, want %s/%s", a.MyfundName, a.Symbol, a.Kind, want.symbol, want.kind)
+		if ok && (a.Symbol != want.symbol || a.Kind != want.kind || a.Market != want.market) {
+			t.Errorf("%s: got %s/%s/%q, want %s/%s/%q", a.MyfundName, a.Symbol, a.Kind, a.Market, want.symbol, want.kind, want.market)
 		}
 	}
 
@@ -221,6 +222,7 @@ func TestImportIsIdempotent(t *testing.T) {
 	}
 	req := requestFor(p, portfolioID)
 	req.Assignments = map[string]string{findOperation(t, p, 6).Key: "Bez konta"}
+	req.AssetMarkets = map[string]string{"IFIRMA (IFI)": " NewConnect "}
 
 	result, err := s.Import(req)
 	if err != nil {
@@ -235,6 +237,11 @@ func TestImportIsIdempotent(t *testing.T) {
 		Scan(&withdrawalAccount)
 	if err != nil || withdrawalAccount != "Bez konta" {
 		t.Errorf("assignment override ignored: %q, %v", withdrawalAccount, err)
+	}
+	var market string
+	db.QueryRow(`SELECT market FROM assets WHERE symbol = 'IFI'`).Scan(&market)
+	if market != "NewConnect" {
+		t.Errorf("market override ignored: %q", market)
 	}
 
 	p, err = s.Preview(fixture, portfolioID)

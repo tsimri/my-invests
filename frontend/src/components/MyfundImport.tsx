@@ -15,6 +15,7 @@ import { ChooseFile, Import, Preview } from "../../bindings/my-invests/internal/
 import { formatAmount, formatExecutedAt } from "../format";
 import { translateError } from "../i18n";
 import { accountKinds } from "./AccountsPanel";
+import { marketListId } from "./MarketSuggestions";
 
 const assetKinds = Object.values(AssetKind).filter((k) => k !== AssetKind.$zero);
 
@@ -41,6 +42,7 @@ export function MyfundImport({ portfolioId, accounts, onClose }: Props) {
   const [preview, setPreview] = useState<LoadedPreview | null>(null);
   const [accountChoices, setAccountChoices] = useState<Record<string, AccountChoice>>({});
   const [assetKindChoices, setAssetKindChoices] = useState<Record<string, AssetKind>>({});
+  const [assetMarketChoices, setAssetMarketChoices] = useState<Record<string, string>>({});
   const [assignments, setAssignments] = useState<Record<string, string>>({});
   const [result, setResult] = useState<ImportResult | null>(null);
   const [busy, setBusy] = useState(false);
@@ -81,6 +83,7 @@ export function MyfundImport({ portfolioId, accounts, onClose }: Props) {
         ),
       );
       setAssetKindChoices(Object.fromEntries(loaded.assets.map((a) => [a.myfundName, a.kind])));
+      setAssetMarketChoices(Object.fromEntries(loaded.assets.map((a) => [a.myfundName, a.market])));
       setAssignments(Object.fromEntries(loaded.operations.map((o) => [o.key, o.myfundAccount])));
     });
 
@@ -91,6 +94,7 @@ export function MyfundImport({ portfolioId, accounts, onClose }: Props) {
         portfolioId,
         accounts: Object.values(accountChoices),
         assetKinds: assetKindChoices,
+        assetMarkets: assetMarketChoices,
         assignments,
       });
       setResult(imported);
@@ -226,6 +230,7 @@ export function MyfundImport({ portfolioId, accounts, onClose }: Props) {
                     <th>{t("import.assetName")}</th>
                     <th>{t("import.currency")}</th>
                     <th>{t("import.assetKind")}</th>
+                    <th>{t("assets.market")}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -248,6 +253,16 @@ export function MyfundImport({ portfolioId, accounts, onClose }: Props) {
                             </option>
                           ))}
                         </select>
+                      </td>
+                      <td>
+                        <input
+                          list={marketListId}
+                          value={assetMarketChoices[a.myfundName] ?? ""}
+                          onChange={(e) =>
+                            setAssetMarketChoices((prev) => ({ ...prev, [a.myfundName]: e.target.value }))
+                          }
+                          aria-label={t("assets.market")}
+                        />
                       </td>
                     </tr>
                   ))}

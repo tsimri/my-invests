@@ -15,6 +15,7 @@ import (
 	"my-invests/internal/myfund"
 	"my-invests/internal/operation"
 	"my-invests/internal/portfolio"
+	"my-invests/internal/price"
 	"my-invests/internal/settings"
 	"my-invests/internal/storage"
 )
@@ -44,6 +45,7 @@ func main() {
 			application.NewService(asset.NewService(db)),
 			application.NewService(operation.NewService(db)),
 			application.NewService(holding.NewService(db)),
+			application.NewService(price.NewService(db)),
 			application.NewService(myfund.NewService(db)),
 			application.NewService(settings.NewService(db)),
 		},

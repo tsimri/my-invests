@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 
-export const sections = ["holdings", "operations", "accounts", "import"] as const;
+export const sections = ["holdings", "operations", "assets", "accounts", "import"] as const;
 export type Section = (typeof sections)[number];
 
 type Props = {

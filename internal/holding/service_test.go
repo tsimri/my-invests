@@ -8,6 +8,7 @@ import (
 	"my-invests/internal/account"
 	"my-invests/internal/asset"
 	"my-invests/internal/operation"
+	"my-invests/internal/price"
 )
 
 const (
@@ -30,7 +31,7 @@ func rec(executedAt string, accountID, assetID int64, t operation.Type, quantity
 }
 
 func TestSummarizeAverageCost(t *testing.T) {
-	summary := summarize(accounts, assets, []record{
+	summary := summarize(accounts, assets, nil, []record{
 		rec("2024-01-01T00:00", brokerID, 0, operation.TypeDeposit, "0", "5000"),
 		rec("2024-01-02T10:00", brokerID, stockID, operation.TypeBuy, "10", "-1005"), // 100 per unit + 5 fee
 		rec("2024-02-01T10:00", brokerID, stockID, operation.TypeBuy, "10", "-1205"), // 120 per unit + 5 fee
@@ -69,7 +70,7 @@ func TestSummarizeAverageCost(t *testing.T) {
 func TestSummarizeWarnsAboutOversoldAndMixedCurrencies(t *testing.T) {
 	foreign := rec("2024-03-01T00:00", brokerID, stockID, operation.TypeBuy, "1", "-50")
 	foreign.currency = "EUR"
-	summary := summarize(accounts, assets, []record{
+	summary := summarize(accounts, assets, nil, []record{
 		rec("2024-01-01T00:00", brokerID, stockID, operation.TypeBuy, "2", "-200"),
 		rec("2024-02-01T00:00", brokerID, stockID, operation.TypeSell, "3", "330"),
 		foreign,
@@ -85,14 +86,14 @@ func TestSummarizeWarnsAboutOversoldAndMixedCurrencies(t *testing.T) {
 }
 
 func TestSummarizeEmptyAccount(t *testing.T) {
-	summary := summarize(accounts, assets, nil)
+	summary := summarize(accounts, assets, nil, nil)
 	if len(summary.Accounts) != 2 || len(summary.Accounts[0].Cash) != 0 || len(summary.Totals) != 0 {
 		t.Errorf("unexpected summary: %+v", summary)
 	}
 }
 
 func TestSummarizeReopenedPositionStartsNewPeriod(t *testing.T) {
-	summary := summarize(accounts, assets, []record{
+	summary := summarize(accounts, assets, nil, []record{
 		rec("2023-01-01T00:00", brokerID, stockID, operation.TypeBuy, "5", "-500"),
 		rec("2023-06-01T00:00", brokerID, stockID, operation.TypeSell, "5", "600"),
 		rec("2024-01-01T00:00", brokerID, stockID, operation.TypeBuy, "2", "-220"),
@@ -101,5 +102,48 @@ func TestSummarizeReopenedPositionStartsNewPeriod(t *testing.T) {
 
 	if got := summary.Accounts[0].Positions[0].OpenedAt; got != "2024-01-01T00:00" {
 		t.Errorf("got opened at %q, want 2024-01-01T00:00", got)
+	}
+}
+
+func TestSummarizeValuesPositionsWithLatestPrice(t *testing.T) {
+	const unpricedID = 11
+	withUnpriced := map[int64]asset.Asset{stockID: assets[stockID], unpricedID: {ID: unpricedID, Name: "Unpriced", Symbol: "UNP"}}
+	prices := map[int64]price.Price{stockID: {AssetID: stockID, Date: "2026-12-03", Price: "130", Currency: "PLN"}}
+
+	summary := summarize(accounts, withUnpriced, prices, []record{
+		rec("2024-01-01T00:00", brokerID, 0, operation.TypeDeposit, "0", "3000"),
+		rec("2024-01-02T00:00", brokerID, stockID, operation.TypeBuy, "10", "-1005"),
+		rec("2024-01-03T00:00", brokerID, unpricedID, operation.TypeBuy, "1", "-500"),
+	})
+
+	var p Position
+	for _, candidate := range summary.Accounts[0].Positions {
+		if candidate.AssetID == stockID {
+			p = candidate
+		}
+	}
+	if p.Price != "130" || p.PriceDate != "2026-12-03" || p.Value != "1300.00" || p.UnrealizedGain != "295.00" || p.ReturnPercent != "29.35" {
+		t.Errorf("unexpected valuation: %+v", p)
+	}
+
+	totals := summary.Totals[0]
+	// 1300 at market plus 500 at cost; total gain = 1800 + 1495 cash - 3000 deposited.
+	if totals.Value != "1800.00" || totals.UnrealizedGain != "295.00" || totals.UnpricedPositions != 1 || totals.TotalGain != "295.00" {
+		t.Errorf("unexpected totals: %+v", totals)
+	}
+}
+
+func TestSummarizeKeepsCostWhenPriceCurrencyDiffers(t *testing.T) {
+	prices := map[int64]price.Price{stockID: {AssetID: stockID, Date: "2026-12-03", Price: "30", Currency: "EUR"}}
+	summary := summarize(accounts, assets, prices, []record{
+		rec("2024-01-02T00:00", brokerID, stockID, operation.TypeBuy, "10", "-1005"),
+	})
+
+	p := summary.Accounts[0].Positions[0]
+	if p.Value != "" || len(p.Warnings) != 1 || p.Warnings[0] != WarningPriceCurrency {
+		t.Errorf("unexpected position: %+v", p)
+	}
+	if summary.Totals[0].Value != "1005.00" || summary.Totals[0].UnpricedPositions != 1 {
+		t.Errorf("unexpected totals: %+v", summary.Totals[0])
 	}
 }

@@ -56,7 +56,10 @@
     "edit": "Edytuj",
     "delete": "Usuń",
     "confirmDelete": "Potwierdź usunięcie",
-    "needAccount": "Najpierw dodaj konto (Konta w menu)."
+    "needAccount": "Najpierw dodaj konto (Konta w menu).",
+    "filteredBy": "Filtr",
+    "clearFilter": "Pokaż wszystkie operacje",
+    "backToHoldings": "Pozycje"
   },
   "operationType": {
     "deposit": "Wpłata",
@@ -113,20 +116,41 @@
   "holdings": {
     "empty": "Brak operacji.",
     "netDeposits": "Wpłaty netto",
-    "cost": "Koszt",
     "cash": "Gotówka",
     "realizedGain": "Zysk zrealizowany",
     "dividends": "Dywidendy",
     "averagePrice": "Śr. cena zakupu",
     "showClosed": "Pokaż zamknięte pozycje",
-    "valuationLater": "Koszt zawiera prowizje (metoda średniej ceny). Cena aktualna, wartość i zysk niezrealizowany pojawią się razem z notowaniami.",
     "wholePortfolio": "Cały portfel",
     "cashGroup": "Gotówka",
     "cashRow": "Gotówka",
     "quantity": "Liczba jednostek",
     "share": "Udział",
-    "shareHint": "Udział w portfelu według kosztu; po dodaniu notowań będzie liczony od wartości rynkowej.",
-    "period": "Okres inwestycji [dni]"
+    "period": "Okres inwestycji [dni]",
+    "portfolioValue": "Wartość portfela",
+    "totalGain": "Zysk całkowity",
+    "unrealizedGain": "Zysk niezrealizowany",
+    "currentPrice": "Cena aktualna",
+    "priceDate": "Data ceny",
+    "value": "Wartość",
+    "gain": "Zysk",
+    "return": "Stopa zwrotu",
+    "totalGainHint": "Wartość walorów plus gotówka minus wpłaty netto.",
+    "totalReturnHint": "Zysk całkowity podzielony przez wpłaty netto (prosta stopa zwrotu, nie ważona czasem).",
+    "atCostHint": "Brak ceny w walucie waloru; wyceniono po koszcie. Ustaw cenę w sekcji Walory.",
+    "unpricedHint_one": "{{count}} pozycja nie ma ceny i jest wyceniona po koszcie (kursywa).",
+    "unpricedHint_other": "Pozycje bez ceny wycenione po koszcie (kursywa): {{count}}.",
+    "unpricedHint_few": "{{count}} pozycje nie mają ceny i są wycenione po koszcie (kursywa).",
+    "unpricedHint_many": "{{count}} pozycji nie ma ceny i jest wycenionych po koszcie (kursywa).",
+    "actions": "Operacje",
+    "action": {
+      "buy": "Kup",
+      "sell": "Sprzedaj",
+      "history": "Historia",
+      "deposit": "Wpłata",
+      "withdrawal": "Wypłata",
+      "cashHistory": "Historia"
+    }
   },
   "holdingWarning": {
     "oversold": {
@@ -136,6 +160,10 @@
     "mixed_currencies": {
       "label": "różne waluty",
       "hint": "Transakcje tej pozycji rozliczano w różnych walutach, więc koszt nie jest wiarygodny."
+    },
+    "price_currency_mismatch": {
+      "label": "cena w innej walucie",
+      "hint": "Ostatnia cena jest w innej walucie niż koszt; bez kursów walut pozycja jest wyceniona po koszcie."
     }
   },
   "operationForm": {
@@ -158,7 +186,8 @@
     "holdings": "Pozycje",
     "operations": "Operacje",
     "accounts": "Konta",
-    "import": "Import z myfund"
+    "import": "Import z myfund",
+    "assets": "Walory"
   },
   "quickAdd": {
     "title": "Dodaj",
@@ -168,6 +197,16 @@
     "buy": "Kup",
     "sell": "Sprzedaj",
     "dividend": "Dodaj dywidendę"
+  },
+  "assets": {
+    "onlyHeld": "Tylko posiadane walory",
+    "manualHint": "Na razie ceny wpisujesz ręcznie. Portfel jest wyceniany według ostatniej ceny każdego waloru.",
+    "empty": "Brak walorów.",
+    "lastPrice": "Ostatnia cena",
+    "priceDate": "Data ceny",
+    "newPrice": "Ustaw cenę",
+    "market": "Rynek",
+    "marketPlaceholder": "np. GPW, NASDAQ"
   },
   "errors": {
     "portfolio_name_required": "Podaj nazwę portfela.",
@@ -198,6 +237,10 @@
     "asset_symbol_required": "Podaj symbol waloru.",
     "asset_kind_invalid": "Wybierz typ waloru.",
     "asset_currency_invalid": "Podaj trzyliterowy kod waluty, np. PLN.",
-    "asset_symbol_taken": "Walor z tym symbolem już istnieje. Wybierz go z listy."
+    "asset_symbol_taken": "Walor z tym symbolem już istnieje. Wybierz go z listy.",
+    "price_date_invalid": "Podaj poprawną datę.",
+    "price_invalid": "Podaj cenę większą od zera.",
+    "price_asset_unknown": "Ten walor już nie istnieje.",
+    "asset_not_found": "Ten walor już nie istnieje."
   }
 }

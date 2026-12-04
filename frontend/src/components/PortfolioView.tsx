@@ -9,16 +9,20 @@ import { Summary as LoadSummary } from "../../bindings/my-invests/internal/holdi
 import { Operation, Type } from "../../bindings/my-invests/internal/operation/models";
 import { Delete as DeleteOperation, List as ListOperations } from "../../bindings/my-invests/internal/operation/service";
 import { Portfolio } from "../../bindings/my-invests/internal/portfolio/models";
+import { Price } from "../../bindings/my-invests/internal/price/models";
+import { Latest as LatestPrices } from "../../bindings/my-invests/internal/price/service";
 import { translateError } from "../i18n";
 import { AccountsPanel } from "./AccountsPanel";
-import { HoldingsPanel } from "./HoldingsPanel";
+import { AssetsPanel } from "./AssetsPanel";
+import { HoldingAction, HoldingsPanel } from "./HoldingsPanel";
 import { MyfundImport } from "./MyfundImport";
-import { OperationForm } from "./OperationForm";
-import { OperationsTable } from "./OperationsTable";
+import { OperationForm, OperationPreset } from "./OperationForm";
+import { OperationFilter, OperationsTable } from "./OperationsTable";
 import { Section } from "./Sidebar";
 
 // null: the form is closed; { newType }: adding; an Operation: editing it.
-type FormState = null | { newType: Type } | Operation;
+// returnTo brings the user back to where the form was opened from.
+type FormState = null | { newType: Type; preset?: OperationPreset; returnTo?: Section } | Operation;
 
 type Props = {
   portfolio: Portfolio;
@@ -33,16 +37,19 @@ export function PortfolioView({ portfolio, section, onSectionChange, requestedOp
   const [assets, setAssets] = useState<Asset[]>([]);
   const [operations, setOperations] = useState<Operation[]>([]);
   const [summary, setSummary] = useState<Summary | null>(null);
+  const [prices, setPrices] = useState<Price[]>([]);
   const [form, setForm] = useState<FormState>(null);
+  const [filter, setFilter] = useState<OperationFilter | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const reload = () =>
-    Promise.all([ListAccounts(portfolio.id), ListAssets(), ListOperations(portfolio.id), LoadSummary(portfolio.id)])
-      .then(([accountList, assetList, operationList, loadedSummary]) => {
+    Promise.all([ListAccounts(portfolio.id), ListAssets(), ListOperations(portfolio.id), LoadSummary(portfolio.id), LatestPrices()])
+      .then(([accountList, assetList, operationList, loadedSummary, priceList]) => {
         setAccounts(accountList ?? []);
         setAssets(assetList ?? []);
         setOperations(operationList ?? []);
         setSummary(loadedSummary);
+        setPrices(priceList ?? []);
       })
       .catch((err) => setError(translateError(t, err)));
 
@@ -54,6 +61,45 @@ export function PortfolioView({ portfolio, section, onSectionChange, requestedOp
   useEffect(() => {
     if (requestedOperation) setForm({ newType: requestedOperation.type });
   }, [requestedOperation]);
+
+  // A history filter belongs to the visit that opened it; coming back via the menu shows everything.
+  useEffect(() => {
+    if (section !== "operations") setFilter(null);
+  }, [section]);
+
+  const closeForm = () => {
+    const returnTo = form !== null && "newType" in form ? form.returnTo : undefined;
+    setForm(null);
+    if (returnTo) onSectionChange(returnTo);
+  };
+
+  const handleHoldingAction = (action: HoldingAction) => {
+    switch (action.kind) {
+      case "buy":
+      case "sell":
+        setForm({
+          newType: action.kind === "buy" ? Type.TypeBuy : Type.TypeSell,
+          preset: { accountId: action.accountId, assetId: action.position.assetId, price: action.position.price },
+          returnTo: "holdings",
+        });
+        break;
+      case "history":
+        setForm(null);
+        setFilter({ label: action.label, assetId: action.position.assetId, accountId: action.accountId });
+        break;
+      case "deposit":
+        setForm({ newType: Type.TypeDeposit, returnTo: "holdings" });
+        break;
+      case "withdrawal":
+        setForm({ newType: Type.TypeWithdrawal, returnTo: "holdings" });
+        break;
+      case "cashHistory":
+        setForm(null);
+        setFilter({ label: t("holdings.cashGroup"), cashOnly: true });
+        break;
+    }
+    onSectionChange("operations");
+  };
 
   const deleteOperation = async (operation: Operation) => {
     try {
@@ -73,32 +119,51 @@ export function PortfolioView({ portfolio, section, onSectionChange, requestedOp
         </p>
       )}
 
-      {section === "holdings" && summary && <HoldingsPanel summary={summary} />}
+      {section === "holdings" && summary && <HoldingsPanel summary={summary} onAction={handleHoldingAction} />}
 
       {section === "operations" &&
         (form !== null ? (
           <OperationForm
-            key={"newType" in form ? `new-${form.newType}` : form.id}
+            key={"newType" in form ? `new-${form.newType}-${form.preset?.accountId}-${form.preset?.assetId}` : form.id}
             accounts={accounts}
             assets={assets}
             operation={"newType" in form ? null : form}
             initialType={"newType" in form ? form.newType : form.type}
+            preset={"newType" in form ? form.preset : undefined}
             onSaved={() => {
-              setForm(null);
+              closeForm();
               reload();
             }}
-            onCancel={() => setForm(null)}
+            onCancel={closeForm}
           />
         ) : accounts.length === 0 ? (
           <p className="muted">{t("operations.needAccount")}</p>
         ) : (
           <OperationsTable
             operations={operations}
+            filter={filter}
+            onClearFilter={() => setFilter(null)}
+            onBack={filter ? () => onSectionChange("holdings") : undefined}
             onAdd={() => setForm({ newType: Type.TypeBuy })}
             onEdit={setForm}
             onDelete={deleteOperation}
           />
         ))}
+
+      {section === "assets" && (
+        <AssetsPanel
+          assets={assets}
+          prices={new Map(prices.map((p) => [p.assetId, p]))}
+          heldAssetIds={
+            new Set(
+              (summary?.accounts ?? []).flatMap((a) =>
+                (a.positions ?? []).filter((p) => Number(p.quantity) !== 0).map((p) => p.assetId),
+              ),
+            )
+          }
+          onChanged={reload}
+        />
+      )}
 
       {section === "accounts" && (
         <AccountsPanel

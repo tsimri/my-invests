@@ -54,7 +54,10 @@
     "edit": "Edit",
     "delete": "Delete",
     "confirmDelete": "Confirm delete",
-    "needAccount": "Add an account first (Accounts in the menu)."
+    "needAccount": "Add an account first (Accounts in the menu).",
+    "filteredBy": "Showing",
+    "clearFilter": "Show all operations",
+    "backToHoldings": "Holdings"
   },
   "operationType": {
     "deposit": "Deposit",
@@ -109,20 +112,39 @@
   "holdings": {
     "empty": "No operations yet.",
     "netDeposits": "Net deposits",
-    "cost": "Cost",
     "cash": "Cash",
     "realizedGain": "Realized gain",
     "dividends": "Dividends",
     "averagePrice": "Avg. purchase price",
     "showClosed": "Show closed positions",
-    "valuationLater": "Cost includes fees (average cost). Current price, value and unrealized gain arrive with quotes.",
     "wholePortfolio": "Whole portfolio",
     "cashGroup": "Cash",
     "cashRow": "Cash",
     "quantity": "Units",
     "share": "Share",
-    "shareHint": "Share of the portfolio by cost; it switches to market value once quotes are available.",
-    "period": "Held [days]"
+    "period": "Held [days]",
+    "portfolioValue": "Portfolio value",
+    "totalGain": "Total gain",
+    "unrealizedGain": "Unrealized gain",
+    "currentPrice": "Current price",
+    "priceDate": "Price date",
+    "value": "Value",
+    "gain": "Gain",
+    "return": "Return",
+    "totalGainHint": "Portfolio value plus cash minus net deposits.",
+    "totalReturnHint": "Total gain divided by net deposits (simple return, not time-weighted).",
+    "atCostHint": "No price in the asset's currency yet; valued at cost. Set the price in Assets.",
+    "unpricedHint_one": "{{count}} position has no price and is valued at cost (italic).",
+    "unpricedHint_other": "{{count}} positions have no price and are valued at cost (italic).",
+    "actions": "Actions",
+    "action": {
+      "buy": "Buy",
+      "sell": "Sell",
+      "history": "History",
+      "deposit": "Deposit",
+      "withdrawal": "Withdraw",
+      "cashHistory": "History"
+    }
   },
   "holdingWarning": {
     "oversold": {
@@ -132,6 +154,10 @@
     "mixed_currencies": {
       "label": "mixed currencies",
       "hint": "Trades of this position were settled in different currencies, so the cost is not reliable."
+    },
+    "price_currency_mismatch": {
+      "label": "price in another currency",
+      "hint": "The latest price is in another currency than the cost; without exchange rates the position is valued at cost."
     }
   },
   "operationForm": {
@@ -154,7 +180,8 @@
     "holdings": "Holdings",
     "operations": "Operations",
     "accounts": "Accounts",
-    "import": "Import from myfund"
+    "import": "Import from myfund",
+    "assets": "Assets"
   },
   "quickAdd": {
     "title": "Add",
@@ -164,6 +191,16 @@
     "buy": "Buy",
     "sell": "Sell",
     "dividend": "Add dividend"
+  },
+  "assets": {
+    "onlyHeld": "Only assets I hold",
+    "manualHint": "Prices are entered manually for now. The latest price per asset values the portfolio.",
+    "empty": "No assets.",
+    "lastPrice": "Last price",
+    "priceDate": "Price date",
+    "newPrice": "Set price",
+    "market": "Market",
+    "marketPlaceholder": "e.g. GPW, NASDAQ"
   },
   "errors": {
     "portfolio_name_required": "Enter a portfolio name.",
@@ -194,6 +231,10 @@
     "asset_symbol_required": "Enter the asset symbol.",
     "asset_kind_invalid": "Choose the asset type.",
     "asset_currency_invalid": "Enter a three-letter currency code, e.g. PLN.",
-    "asset_symbol_taken": "An asset with this symbol already exists. Select it from the list."
+    "asset_symbol_taken": "An asset with this symbol already exists. Select it from the list.",
+    "price_date_invalid": "Enter a valid date.",
+    "price_invalid": "Enter a price greater than zero.",
+    "price_asset_unknown": "This asset no longer exists.",
+    "asset_not_found": "This asset no longer exists."
   }
 }

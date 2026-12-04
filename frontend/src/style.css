@@ -466,3 +466,87 @@ button.link.toggle {
   margin: 4px 0;
   background: var(--border);
 }
+
+.price-form {
+  display: flex;
+  gap: 6px;
+}
+
+.price-form input {
+  width: 130px;
+}
+
+td.unpriced {
+  color: var(--muted);
+  font-style: italic;
+}
+
+.padded {
+  padding: 16px 20px;
+  margin: 0;
+}
+
+.group-count {
+  margin-left: 8px;
+  font-weight: 400;
+}
+
+.icon-actions {
+  white-space: nowrap;
+}
+
+button.icon-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  margin-right: 2px;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  color: var(--muted);
+  vertical-align: middle;
+}
+
+button.icon-action:hover {
+  background: var(--hover);
+  border-color: var(--border);
+  color: var(--text);
+}
+
+button.icon-action.positive {
+  color: var(--positive);
+}
+
+button.icon-action.negative,
+button.icon-action.danger {
+  color: var(--danger);
+}
+
+button.icon-action.accent {
+  color: var(--accent);
+}
+
+.filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 12px;
+  padding: 4px 4px 4px 10px;
+  border: 1px solid var(--accent);
+  border-radius: 16px;
+  font-size: 13px;
+}
+
+.filter-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.filter-bar .filter-chip {
+  margin-bottom: 0;
+}

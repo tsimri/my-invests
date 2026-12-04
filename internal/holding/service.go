@@ -12,6 +12,7 @@ import (
 	"my-invests/internal/account"
 	"my-invests/internal/asset"
 	"my-invests/internal/operation"
+	"my-invests/internal/price"
 )
 
 type Warning string
@@ -22,6 +23,9 @@ const (
 	// Trades of one position were settled in different currencies, so the
 	// cost basis cannot be summed without exchange rates.
 	WarningMixedCurrencies Warning = "mixed_currencies"
+	// The latest price is in another currency than the cost; converting it
+	// needs exchange rates, so the position is valued at cost.
+	WarningPriceCurrency Warning = "price_currency_mismatch"
 )
 
 // Position uses the average cost method: fees are part of the cost, and a sale
@@ -31,15 +35,22 @@ type Position struct {
 	Symbol   string     `json:"symbol"`
 	Name     string     `json:"name"`
 	Kind     asset.Kind `json:"kind"`
+	Market   string     `json:"market"`
 	Quantity string     `json:"quantity"`
 	// OpenedAt is the first purchase since the position was last empty; empty when closed.
-	OpenedAt     string    `json:"openedAt"`
-	Cost         string    `json:"cost"`
-	AveragePrice string    `json:"averagePrice"`
-	Currency     string    `json:"currency"`
-	RealizedGain string    `json:"realizedGain"`
-	Dividends    string    `json:"dividends"`
-	Warnings     []Warning `json:"warnings"`
+	OpenedAt     string `json:"openedAt"`
+	Cost         string `json:"cost"`
+	AveragePrice string `json:"averagePrice"`
+	Currency     string `json:"currency"`
+	RealizedGain string `json:"realizedGain"`
+	Dividends    string `json:"dividends"`
+	// Valuation fields are empty when the position has no usable price.
+	Price          string    `json:"price"`
+	PriceDate      string    `json:"priceDate"`
+	Value          string    `json:"value"`
+	UnrealizedGain string    `json:"unrealizedGain"`
+	ReturnPercent  string    `json:"returnPercent"`
+	Warnings       []Warning `json:"warnings"`
 }
 
 type Money struct {
@@ -64,6 +75,12 @@ type Totals struct {
 	Cost         string `json:"cost"`
 	RealizedGain string `json:"realizedGain"`
 	Dividends    string `json:"dividends"`
+	// Value of open positions; those without a usable price count at cost.
+	Value          string `json:"value"`
+	UnrealizedGain string `json:"unrealizedGain"`
+	// TotalGain is positions value plus cash minus net deposits.
+	TotalGain         string `json:"totalGain"`
+	UnpricedPositions int    `json:"unpricedPositions"`
 }
 
 type Summary struct {
@@ -102,7 +119,15 @@ func (s *Service) Summary(portfolioID int64) (Summary, error) {
 	if err != nil {
 		return Summary{}, err
 	}
-	return summarize(accounts, assets, records), nil
+	latest, err := price.NewService(s.db).Latest()
+	if err != nil {
+		return Summary{}, err
+	}
+	prices := make(map[int64]price.Price, len(latest))
+	for _, p := range latest {
+		prices[p.AssetID] = p
+	}
+	return summarize(accounts, assets, prices, records), nil
 }
 
 func (s *Service) assetsByID() (map[int64]asset.Asset, error) {
@@ -154,12 +179,13 @@ type positionState struct {
 }
 
 type totalsState struct {
-	netDeposits, cash, cost, realized, dividends decimal.Decimal
+	netDeposits, cash, cost, realized, dividends, value, unrealized decimal.Decimal
+	unpriced                                                        int
 }
 
 type positionKey struct{ accountID, assetID int64 }
 
-func summarize(accounts []account.Account, assets map[int64]asset.Asset, records []record) Summary {
+func summarize(accounts []account.Account, assets map[int64]asset.Asset, prices map[int64]price.Price, records []record) Summary {
 	cash := map[int64]map[string]decimal.Decimal{}
 	positions := map[positionKey]*positionState{}
 	totals := map[string]*totalsState{}
@@ -231,10 +257,19 @@ func summarize(accounts []account.Account, assets map[int64]asset.Asset, records
 			if key.accountID != a.ID {
 				continue
 			}
+			position, valuation := newPosition(assets[key.assetID], p, prices[key.assetID])
 			if p.quantity.IsPositive() {
-				totalsFor(p.currency).cost = totalsFor(p.currency).cost.Add(p.cost)
+				t := totalsFor(p.currency)
+				t.cost = t.cost.Add(p.cost)
+				if valuation.priced {
+					t.value = t.value.Add(valuation.value)
+					t.unrealized = t.unrealized.Add(valuation.value.Sub(p.cost))
+				} else {
+					t.value = t.value.Add(p.cost)
+					t.unpriced++
+				}
 			}
-			holdings.Positions = append(holdings.Positions, newPosition(assets[key.assetID], p))
+			holdings.Positions = append(holdings.Positions, position)
 		}
 		sort.Slice(holdings.Positions, func(i, j int) bool {
 			return strings.ToLower(holdings.Positions[i].Name) < strings.ToLower(holdings.Positions[j].Name)
@@ -244,24 +279,34 @@ func summarize(accounts []account.Account, assets map[int64]asset.Asset, records
 
 	for currency, t := range totals {
 		summary.Totals = append(summary.Totals, Totals{
-			Currency:     currency,
-			NetDeposits:  t.netDeposits.StringFixed(2),
-			Cash:         t.cash.StringFixed(2),
-			Cost:         t.cost.StringFixed(2),
-			RealizedGain: t.realized.StringFixed(2),
-			Dividends:    t.dividends.StringFixed(2),
+			Currency:          currency,
+			NetDeposits:       t.netDeposits.StringFixed(2),
+			Cash:              t.cash.StringFixed(2),
+			Cost:              t.cost.StringFixed(2),
+			RealizedGain:      t.realized.StringFixed(2),
+			Dividends:         t.dividends.StringFixed(2),
+			Value:             t.value.StringFixed(2),
+			UnrealizedGain:    t.unrealized.StringFixed(2),
+			TotalGain:         t.value.Add(t.cash).Sub(t.netDeposits).StringFixed(2),
+			UnpricedPositions: t.unpriced,
 		})
 	}
 	sort.Slice(summary.Totals, func(i, j int) bool { return summary.Totals[i].Currency < summary.Totals[j].Currency })
 	return summary
 }
 
-func newPosition(a asset.Asset, p *positionState) Position {
+type valuation struct {
+	priced bool
+	value  decimal.Decimal
+}
+
+func newPosition(a asset.Asset, p *positionState, latest price.Price) (Position, valuation) {
 	position := Position{
 		AssetID:      a.ID,
 		Symbol:       a.Symbol,
 		Name:         a.Name,
 		Kind:         a.Kind,
+		Market:       a.Market,
 		Quantity:     p.quantity.String(),
 		OpenedAt:     "",
 		Cost:         p.cost.StringFixed(2),
@@ -271,14 +316,30 @@ func newPosition(a asset.Asset, p *positionState) Position {
 		Dividends:    p.dividends.StringFixed(2),
 		Warnings:     []Warning{},
 	}
+	var v valuation
 	if p.quantity.IsPositive() {
 		position.OpenedAt = p.openedAt
 		position.AveragePrice = p.cost.Div(p.quantity).StringFixed(4)
+
+		if latest.Date != "" {
+			position.Price, position.PriceDate = latest.Price, latest.Date
+			if latest.Currency != p.currency {
+				p.warnings[WarningPriceCurrency] = true
+			} else {
+				v = valuation{priced: true, value: p.quantity.Mul(decimal.RequireFromString(latest.Price))}
+				gain := v.value.Sub(p.cost)
+				position.Value = v.value.StringFixed(2)
+				position.UnrealizedGain = gain.StringFixed(2)
+				if p.cost.IsPositive() {
+					position.ReturnPercent = gain.Div(p.cost).Mul(decimal.NewFromInt(100)).StringFixed(2)
+				}
+			}
+		}
 	}
-	for _, w := range []Warning{WarningOversold, WarningMixedCurrencies} {
+	for _, w := range []Warning{WarningOversold, WarningMixedCurrencies, WarningPriceCurrency} {
 		if p.warnings[w] {
 			position.Warnings = append(position.Warnings, w)
 		}
 	}
-	return position
+	return position, v
 }

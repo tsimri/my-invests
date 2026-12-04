@@ -6,6 +6,7 @@ import { Create as CreateAsset } from "../../bindings/my-invests/internal/asset/
 import { Operation, Type } from "../../bindings/my-invests/internal/operation/models";
 import { Create, Update } from "../../bindings/my-invests/internal/operation/service";
 import { translateError } from "../i18n";
+import { marketListId } from "./MarketSuggestions";
 
 const operationTypes = [Type.TypeBuy, Type.TypeSell, Type.TypeDividend, Type.TypeDeposit, Type.TypeWithdrawal];
 const assetKinds = Object.values(AssetKind).filter((k) => k !== AssetKind.$zero);
@@ -35,30 +36,34 @@ function suggestedAmount(type: Type, quantity: string, price: string, fee: strin
   return amount > 0 ? amount.toFixed(2) : "";
 }
 
+// Values for a new operation started from a holding, e.g. "sell this position".
+export type OperationPreset = { accountId?: number; assetId?: number; price?: string };
+
 type Props = {
   accounts: Account[];
   assets: Asset[];
   operation: Operation | null;
   initialType: Type;
+  preset?: OperationPreset;
   onSaved: () => void;
   onCancel: () => void;
 };
 
-export function OperationForm({ accounts, assets, operation, initialType, onSaved, onCancel }: Props) {
+export function OperationForm({ accounts, assets, operation, initialType, preset, onSaved, onCancel }: Props) {
   const { t } = useTranslation();
   const [type, setType] = useState<Type>(initialType);
-  const [accountId, setAccountId] = useState(operation?.accountId ?? accounts[0]?.id ?? 0);
+  const [accountId, setAccountId] = useState(operation?.accountId ?? preset?.accountId ?? accounts[0]?.id ?? 0);
   const [executedAt, setExecutedAt] = useState(operation?.executedAt ?? nowLocal());
-  const [assetId, setAssetId] = useState(operation?.assetId || assets[0]?.id || newAssetOption);
+  const [assetId, setAssetId] = useState(operation?.assetId || preset?.assetId || assets[0]?.id || newAssetOption);
   const [quantity, setQuantity] = useState(operation?.quantity ?? "");
-  const [price, setPrice] = useState(operation?.price ?? "");
+  const [price, setPrice] = useState(operation?.price ?? preset?.price ?? "");
   const [fee, setFee] = useState(operation?.fee ?? "");
   const [tax, setTax] = useState(operation?.tax ?? "");
   const [amount, setAmount] = useState(operation ? operation.cashAmount.replace("-", "") : "");
   const [amountEdited, setAmountEdited] = useState(operation !== null);
   const [cashCurrency, setCashCurrency] = useState(operation?.cashCurrency ?? baseCurrency);
   const [comment, setComment] = useState(operation?.comment ?? "");
-  const [newAsset, setNewAsset] = useState({ kind: AssetKind.KindStock, name: "", symbol: "", currency: baseCurrency });
+  const [newAsset, setNewAsset] = useState({ kind: AssetKind.KindStock, name: "", symbol: "", currency: baseCurrency, market: "" });
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -75,7 +80,7 @@ export function OperationForm({ accounts, assets, operation, initialType, onSave
     try {
       let chosenAssetId = withAsset ? assetId : 0;
       if (withAsset && assetId === newAssetOption) {
-        const created = await CreateAsset(newAsset.kind, newAsset.name, newAsset.symbol, newAsset.currency);
+        const created = await CreateAsset(newAsset.kind, newAsset.name, newAsset.symbol, newAsset.currency, newAsset.market);
         chosenAssetId = created.id;
         setAssetId(created.id);
       }
@@ -177,6 +182,15 @@ export function OperationForm({ accounts, assets, operation, initialType, onSave
               value={newAsset.currency}
               maxLength={3}
               onChange={(e) => setNewAsset({ ...newAsset, currency: e.target.value.toUpperCase() })}
+            />
+          </label>
+          <label>
+            {t("assets.market")}
+            <input
+              list={marketListId}
+              value={newAsset.market}
+              onChange={(e) => setNewAsset({ ...newAsset, market: e.target.value })}
+              placeholder={t("assets.marketPlaceholder")}
             />
           </label>
         </div>
