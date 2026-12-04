@@ -144,7 +144,9 @@
       "deposit": "Deposit",
       "withdrawal": "Withdraw",
       "cashHistory": "History"
-    }
+    },
+    "dailyChange": "Daily change",
+    "dailyChangeHint": "Change of the latest price against the previous session. For groups and the portfolio it is weighted by value; cash counts as unchanged."
   },
   "holdingWarning": {
     "oversold": {
@@ -195,13 +197,24 @@
   },
   "assets": {
     "onlyHeld": "Only assets I hold",
-    "manualHint": "Prices are entered manually for now. The latest price per asset values the portfolio.",
+    "manualHint": "The latest price of each asset values the portfolio. You can also type prices manually.",
     "empty": "No assets.",
     "lastPrice": "Last price",
     "priceDate": "Price date",
     "newPrice": "Set price",
     "market": "Market",
-    "marketPlaceholder": "e.g. GPW, NASDAQ"
+    "marketPlaceholder": "e.g. GPW, NASDAQ",
+    "gpwTitle": "GPW prices",
+    "gpwHint": "In the GPW session archive choose a date and type “Shares”, download the .xls file and import it here. Closing prices update all matching assets at once.",
+    "gpwOpenArchive": "Open the GPW archive",
+    "gpwImport": "Import GPW file…",
+    "gpwUpdated_one": "Updated {{count}} price from {{instruments}} instruments in the file",
+    "gpwUpdated_other": "Updated {{count}} prices from {{instruments}} instruments in the file",
+    "gpwMissing": "Not found in the file: {{symbols}}. Set their quote symbol to the name GPW uses (e.g. PKNORLEN).",
+    "gpwCurrencyMismatch": "Quoted in another currency than the asset, skipped: {{symbols}}.",
+    "quoteSymbol": "Quote symbol",
+    "quoteSymbolHint": "Name used by the quote source, e.g. PKNORLEN in GPW files. Empty means the asset name.",
+    "gpwOnlyIndices": "This is an index file (WIG, mWIG40…), it has no share prices. In the GPW archive choose the type “Shares” and download again."
   },
   "data": {
     "tables": {
@@ -268,6 +281,7 @@
     "price_asset_unknown": "This asset no longer exists.",
     "asset_not_found": "This asset no longer exists.",
     "backup_unrecognized_file": "This file is not a my-invests backup.",
-    "backup_newer_version": "This backup comes from a newer version of the app. Update the app first."
+    "backup_newer_version": "This backup comes from a newer version of the app. Update the app first.",
+    "gpw_unrecognized_file": "This file is not a GPW session archive (.xls)."
   }
 }

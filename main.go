@@ -12,6 +12,7 @@ import (
 	"my-invests/internal/account"
 	"my-invests/internal/asset"
 	"my-invests/internal/backup"
+	"my-invests/internal/gpw"
 	"my-invests/internal/holding"
 	"my-invests/internal/myfund"
 	"my-invests/internal/operation"
@@ -48,6 +49,7 @@ func main() {
 			application.NewService(holding.NewService(db)),
 			application.NewService(price.NewService(db)),
 			application.NewService(backup.NewService(db, filepath.Dir(dbPath))),
+			application.NewService(gpw.NewService(db)),
 			application.NewService(myfund.NewService(db)),
 			application.NewService(settings.NewService(db)),
 		},

@@ -57,18 +57,18 @@ func TestUpdate(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if err := s.Update(created.ID, KindStock, "NASDAQ"); err != nil {
+	if err := s.Update(created.ID, KindStock, "NASDAQ", " BROADCOM "); err != nil {
 		t.Fatal(err)
 	}
 	list, _ := s.List()
-	if list[0].Market != "NASDAQ" || list[0].Symbol != "AVGO" {
+	if list[0].Market != "NASDAQ" || list[0].QuoteSymbol != "BROADCOM" || list[0].Symbol != "AVGO" {
 		t.Errorf("unexpected asset after update: %+v", list[0])
 	}
 
-	if err := s.Update(created.ID, "fund", ""); !errors.Is(err, ErrInvalidKind) {
+	if err := s.Update(created.ID, "fund", "", ""); !errors.Is(err, ErrInvalidKind) {
 		t.Errorf("invalid kind: got %v", err)
 	}
-	if err := s.Update(999, KindStock, ""); !errors.Is(err, ErrNotFound) {
+	if err := s.Update(999, KindStock, "", ""); !errors.Is(err, ErrNotFound) {
 		t.Errorf("missing asset: got %v", err)
 	}
 }

@@ -49,6 +49,9 @@ type Asset struct {
 	Currency string `json:"currency"`
 	// Market is the exchange, e.g. "GPW"; empty for assets not traded on one.
 	Market string `json:"market"`
+	// QuoteSymbol is the name a quote source uses, e.g. "PKNORLEN" in GPW files;
+	// empty means the asset name is used.
+	QuoteSymbol string `json:"quoteSymbol"`
 }
 
 type Service struct {
@@ -60,7 +63,7 @@ func NewService(db *sql.DB) *Service {
 }
 
 func (s *Service) List() ([]Asset, error) {
-	rows, err := s.db.Query(`SELECT id, kind, name, symbol, currency, market FROM assets ORDER BY name COLLATE NOCASE`)
+	rows, err := s.db.Query(`SELECT id, kind, name, symbol, currency, market, quote_symbol FROM assets ORDER BY name COLLATE NOCASE`)
 	if err != nil {
 		return nil, fmt.Errorf("list assets: %w", err)
 	}
@@ -69,7 +72,7 @@ func (s *Service) List() ([]Asset, error) {
 	assets := []Asset{}
 	for rows.Next() {
 		var a Asset
-		if err := rows.Scan(&a.ID, &a.Kind, &a.Name, &a.Symbol, &a.Currency, &a.Market); err != nil {
+		if err := rows.Scan(&a.ID, &a.Kind, &a.Name, &a.Symbol, &a.Currency, &a.Market, &a.QuoteSymbol); err != nil {
 			return nil, fmt.Errorf("scan asset: %w", err)
 		}
 		assets = append(assets, a)
@@ -110,13 +113,14 @@ func (s *Service) Create(kind Kind, name, symbol, currency, market string) (Asse
 	return a, nil
 }
 
-// Update changes how an asset is classified. Name, symbol and currency stay
-// fixed because recorded prices and operations refer to them.
-func (s *Service) Update(id int64, kind Kind, market string) error {
+// Update changes how an asset is classified and quoted. Name, symbol and
+// currency stay fixed because recorded prices and operations refer to them.
+func (s *Service) Update(id int64, kind Kind, market, quoteSymbol string) error {
 	if !kind.Valid() {
 		return ErrInvalidKind
 	}
-	result, err := s.db.Exec(`UPDATE assets SET kind = ?, market = ? WHERE id = ?`, kind, strings.TrimSpace(market), id)
+	result, err := s.db.Exec(`UPDATE assets SET kind = ?, market = ?, quote_symbol = ? WHERE id = ?`,
+		kind, strings.TrimSpace(market), strings.TrimSpace(quoteSymbol), id)
 	if storage.IsUniqueViolation(err) {
 		return ErrSymbolTaken
 	}

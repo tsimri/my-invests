@@ -569,3 +569,13 @@ button.danger-button {
   background: var(--danger);
   border-color: var(--danger);
 }
+
+input.narrow-input {
+  width: 130px;
+}
+
+.trend {
+  font-size: 9px;
+  margin-right: 4px;
+  vertical-align: 1px;
+}

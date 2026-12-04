@@ -17,7 +17,8 @@ and it can import a myfund operation history.
 - **Operations**: deposits, withdrawals, buys, sells and dividends; add, edit and delete them,
   or open the history of a single holding.
 - **Cash per account**, so you can see that the money on your IKE cannot buy bonds on another account.
-- **Valuation** from prices you enter per asset and day. Automatic quotes are planned (see below).
+- **Valuation** from prices you enter per asset and day, or import for all GPW stocks at once
+  from the GPW session archive file.
 - **Import from myfund.pl** with a preview: map accounts, set asset types and markets, confirm
   which account each deposit belongs to, and re-import newer exports without duplicates.
 - **Backup** of all data to one JSON file, restore with an automatic copy of the current data,
@@ -48,9 +49,10 @@ The app makes no network requests. Keep a backup (Data → Save backup) somewher
 
 ## Quotes
 
-Prices are entered manually for now. Automatic sources were checked in December 2026:
-Stooq requires a browser check that apps cannot pass, and the bossa.pl end-of-day files
-are no longer published. Exchange rates and gold from the NBP API, Polish treasury bond
+Prices are entered manually or imported from the GPW session archive ("Archiwum notowań"
+on gpw.pl): download the .xls file for a day and import it under Assets; closing prices update
+every matching asset. Automatic sources were checked in December 2026: gpw.pl and Stooq refuse
+requests from programs, and the bossa.pl end-of-day files are no longer published. Exchange rates and gold from the NBP API, Polish treasury bond
 valuation from issue terms and CPI, and a stock quote source are planned as providers
 that write to the same price table.
 
@@ -101,6 +103,7 @@ internal/operation       operation history, the source of all holdings
 internal/holding         positions, cash and valuation derived from operations (average cost)
 internal/price           asset prices (manual for now; quote providers come later)
 internal/backup          full JSON backup and restore, CSV export of operations
+internal/gpw             import of closing prices from the GPW session archive (.xls)
 internal/myfund          importer of the myfund.pl operation history CSV
 internal/settings        user settings (language)
 frontend/src             React UI, translations in frontend/src/locales

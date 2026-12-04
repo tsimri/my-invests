@@ -108,7 +108,7 @@ func TestSummarizeReopenedPositionStartsNewPeriod(t *testing.T) {
 func TestSummarizeValuesPositionsWithLatestPrice(t *testing.T) {
 	const unpricedID = 11
 	withUnpriced := map[int64]asset.Asset{stockID: assets[stockID], unpricedID: {ID: unpricedID, Name: "Unpriced", Symbol: "UNP"}}
-	prices := map[int64]price.Price{stockID: {AssetID: stockID, Date: "2026-12-03", Price: "130", Currency: "PLN"}}
+	prices := map[int64]price.Price{stockID: {AssetID: stockID, Date: "2026-12-03", Price: "130", Currency: "PLN", DailyChangePercent: "1.5"}}
 
 	summary := summarize(accounts, withUnpriced, prices, []record{
 		rec("2024-01-01T00:00", brokerID, 0, operation.TypeDeposit, "0", "3000"),
@@ -122,7 +122,8 @@ func TestSummarizeValuesPositionsWithLatestPrice(t *testing.T) {
 			p = candidate
 		}
 	}
-	if p.Price != "130" || p.PriceDate != "2026-12-03" || p.Value != "1300.00" || p.UnrealizedGain != "295.00" || p.ReturnPercent != "29.35" {
+	if p.Price != "130" || p.PriceDate != "2026-12-03" || p.Value != "1300.00" || p.UnrealizedGain != "295.00" || p.ReturnPercent != "29.35" ||
+		p.DailyChangePercent != "1.5" {
 		t.Errorf("unexpected valuation: %+v", p)
 	}
 

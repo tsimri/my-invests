@@ -10,6 +10,10 @@ export function formatAmount(value: string, currency?: string): string {
   return currency ? `${formatted} ${currency}` : formatted;
 }
 
+export function formatPercent(value: number): string {
+  return new Intl.NumberFormat(i18n.language, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value);
+}
+
 export function formatQuantity(value: string): string {
   return new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 8 }).format(Number(value));
 }

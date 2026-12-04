@@ -1,7 +1,10 @@
+import { Browser } from "@wailsio/runtime";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Asset, Kind as AssetKind } from "../../bindings/my-invests/internal/asset/models";
 import { Update as UpdateAsset } from "../../bindings/my-invests/internal/asset/service";
+import { ImportResult as GPWImportResult } from "../../bindings/my-invests/internal/gpw/models";
+import { ImportSessionFile } from "../../bindings/my-invests/internal/gpw/service";
 import { Price } from "../../bindings/my-invests/internal/price/models";
 import { Set as SetPrice } from "../../bindings/my-invests/internal/price/service";
 import { formatAmount } from "../format";
@@ -9,6 +12,7 @@ import { translateError } from "../i18n";
 import { marketListId } from "./MarketSuggestions";
 
 const assetKinds = Object.values(AssetKind).filter((k) => k !== AssetKind.$zero);
+const gpwArchiveUrl = "https://www.gpw.pl/archiwum-notowan";
 
 function today(): string {
   const now = new Date();
@@ -26,10 +30,70 @@ type Props = {
 export function AssetsPanel({ assets, prices, heldAssetIds, onChanged }: Props) {
   const { t } = useTranslation();
   const [onlyHeld, setOnlyHeld] = useState(true);
+  const [gpwResult, setGpwResult] = useState<GPWImportResult | null>(null);
+  const [gpwError, setGpwError] = useState<string | null>(null);
+  const [importing, setImporting] = useState(false);
   const shown = assets.filter((a) => !onlyHeld || heldAssetIds.has(a.id));
+
+  const importGPW = async () => {
+    setImporting(true);
+    setGpwError(null);
+    try {
+      const result = await ImportSessionFile();
+      if (result.instruments > 0) {
+        setGpwResult(result);
+        onChanged();
+      }
+    } catch (err) {
+      setGpwError(translateError(t, err));
+    } finally {
+      setImporting(false);
+    }
+  };
+
+  const updated = gpwResult?.updated ?? [];
+  const missing = gpwResult?.missing ?? [];
+  const mismatched = gpwResult?.currencyMismatch ?? [];
 
   return (
     <div className="stack">
+      <section className="panel stack">
+        <div className="toolbar">
+          <div>
+            <h3>{t("assets.gpwTitle")}</h3>
+            <p className="muted small">
+              {t("assets.gpwHint")}{" "}
+              <button type="button" className="link small" onClick={() => Browser.OpenURL(gpwArchiveUrl)}>
+                {t("assets.gpwOpenArchive")}
+              </button>
+            </p>
+          </div>
+          <button type="button" onClick={importGPW} disabled={importing}>
+            {t("assets.gpwImport")}
+          </button>
+        </div>
+        {gpwError && (
+          <p className="error" role="alert">
+            {gpwError}
+          </p>
+        )}
+        {gpwResult && (
+          <div className="small">
+            <p>
+              {t("assets.gpwUpdated", { count: updated.length, instruments: gpwResult.instruments })}
+              {updated.length > 0 && ` (${updated.map((u) => `${u.symbol} ${u.price}`).join(", ")})`}
+            </p>
+            {gpwResult.onlyIndices && <p className="error">{t("assets.gpwOnlyIndices")}</p>}
+            {missing.length > 0 && !gpwResult.onlyIndices && (
+              <p className="muted">{t("assets.gpwMissing", { symbols: missing.join(", ") })}</p>
+            )}
+            {mismatched.length > 0 && (
+              <p className="muted">{t("assets.gpwCurrencyMismatch", { symbols: mismatched.join(", ") })}</p>
+            )}
+          </div>
+        )}
+      </section>
+
       <div className="toolbar">
         <label className="checkbox">
           <input type="checkbox" checked={onlyHeld} onChange={(e) => setOnlyHeld(e.target.checked)} />
@@ -50,6 +114,7 @@ export function AssetsPanel({ assets, prices, heldAssetIds, onChanged }: Props) 
                   <th>{t("import.assetName")}</th>
                   <th>{t("import.assetKind")}</th>
                   <th>{t("assets.market")}</th>
+                  <th title={t("assets.quoteSymbolHint")}>{t("assets.quoteSymbol")}</th>
                   <th className="number">{t("assets.lastPrice")}</th>
                   <th>{t("assets.priceDate")}</th>
                   <th>{t("assets.newPrice")}</th>
@@ -74,12 +139,14 @@ function AssetRow({ asset, price, onSaved }: { asset: Asset; price: Price | unde
   const [value, setValue] = useState("");
   const [kind, setKind] = useState<AssetKind>(asset.kind);
   const [market, setMarket] = useState(asset.market);
+  const [quoteSymbol, setQuoteSymbol] = useState(asset.quoteSymbol);
   const [error, setError] = useState<string | null>(null);
-  const classificationChanged = kind !== asset.kind || market.trim() !== asset.market;
+  const classificationChanged =
+    kind !== asset.kind || market.trim() !== asset.market || quoteSymbol.trim() !== asset.quoteSymbol;
 
   const saveClassification = async () => {
     try {
-      await UpdateAsset(asset.id, kind, market);
+      await UpdateAsset(asset.id, kind, market, quoteSymbol);
       setError(null);
       onSaved();
     } catch (err) {
@@ -112,12 +179,22 @@ function AssetRow({ asset, price, onSaved }: { asset: Asset; price: Price | unde
         </select>
       </td>
       <td>
+        <input
+          className="narrow-input"
+          list={marketListId}
+          value={market}
+          onChange={(e) => setMarket(e.target.value)}
+          aria-label={t("assets.market")}
+        />
+      </td>
+      <td>
         <div className="price-form">
           <input
-            list={marketListId}
-            value={market}
-            onChange={(e) => setMarket(e.target.value)}
-            aria-label={t("assets.market")}
+            className="narrow-input"
+            value={quoteSymbol}
+            onChange={(e) => setQuoteSymbol(e.target.value)}
+            placeholder={asset.name}
+            aria-label={t("assets.quoteSymbol")}
           />
           {classificationChanged && (
             <button type="button" onClick={saveClassification}>

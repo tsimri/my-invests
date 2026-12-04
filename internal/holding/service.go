@@ -45,12 +45,14 @@ type Position struct {
 	RealizedGain string `json:"realizedGain"`
 	Dividends    string `json:"dividends"`
 	// Valuation fields are empty when the position has no usable price.
-	Price          string    `json:"price"`
-	PriceDate      string    `json:"priceDate"`
-	Value          string    `json:"value"`
-	UnrealizedGain string    `json:"unrealizedGain"`
-	ReturnPercent  string    `json:"returnPercent"`
-	Warnings       []Warning `json:"warnings"`
+	Price          string `json:"price"`
+	PriceDate      string `json:"priceDate"`
+	Value          string `json:"value"`
+	UnrealizedGain string `json:"unrealizedGain"`
+	ReturnPercent  string `json:"returnPercent"`
+	// DailyChangePercent is the change of the latest price against the previous session.
+	DailyChangePercent string    `json:"dailyChangePercent"`
+	Warnings           []Warning `json:"warnings"`
 }
 
 type Money struct {
@@ -329,6 +331,7 @@ func newPosition(a asset.Asset, p *positionState, latest price.Price) (Position,
 				v = valuation{priced: true, value: p.quantity.Mul(decimal.RequireFromString(latest.Price))}
 				gain := v.value.Sub(p.cost)
 				position.Value = v.value.StringFixed(2)
+				position.DailyChangePercent = latest.DailyChangePercent
 				position.UnrealizedGain = gain.StringFixed(2)
 				if p.cost.IsPositive() {
 					position.ReturnPercent = gain.Div(p.cost).Mul(decimal.NewFromInt(100)).StringFixed(2)

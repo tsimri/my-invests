@@ -14,3 +14,7 @@ frontend/bindings
 *.sqlite
 *.csv
 !**/testdata/**/*.csv
+
+# Local secrets (API keys); never commit
+.env
+.env.*

@@ -150,7 +150,9 @@
       "deposit": "Wpłata",
       "withdrawal": "Wypłata",
       "cashHistory": "Historia"
-    }
+    },
+    "dailyChange": "Zmiana dzienna",
+    "dailyChangeHint": "Zmiana ostatniej ceny względem poprzedniej sesji. Dla grup i całego portfela ważona wartością; gotówka liczy się jako bez zmian."
   },
   "holdingWarning": {
     "oversold": {
@@ -201,13 +203,26 @@
   },
   "assets": {
     "onlyHeld": "Tylko posiadane walory",
-    "manualHint": "Na razie ceny wpisujesz ręcznie. Portfel jest wyceniany według ostatniej ceny każdego waloru.",
+    "manualHint": "Portfel jest wyceniany według ostatniej ceny każdego waloru. Ceny możesz też wpisać ręcznie.",
     "empty": "Brak walorów.",
     "lastPrice": "Ostatnia cena",
     "priceDate": "Data ceny",
     "newPrice": "Ustaw cenę",
     "market": "Rynek",
-    "marketPlaceholder": "np. GPW, NASDAQ"
+    "marketPlaceholder": "np. GPW, NASDAQ",
+    "gpwTitle": "Notowania GPW",
+    "gpwHint": "W archiwum notowań GPW wybierz datę i typ „Akcje”, pobierz plik .xls i zaimportuj go tutaj. Kursy zamknięcia zaktualizują naraz wszystkie pasujące walory.",
+    "gpwOpenArchive": "Otwórz archiwum GPW",
+    "gpwImport": "Importuj plik GPW…",
+    "gpwUpdated_one": "Zaktualizowano {{count}} cenę z {{instruments}} instrumentów w pliku",
+    "gpwUpdated_other": "Zaktualizowano ceny: {{count}} z {{instruments}} instrumentów w pliku",
+    "gpwMissing": "Nie znaleziono w pliku: {{symbols}}. Ustaw im symbol notowań na nazwę używaną przez GPW (np. PKNORLEN).",
+    "gpwCurrencyMismatch": "Notowane w innej walucie niż walor, pominięto: {{symbols}}.",
+    "quoteSymbol": "Symbol notowań",
+    "quoteSymbolHint": "Nazwa używana przez źródło notowań, np. PKNORLEN w plikach GPW. Puste oznacza nazwę waloru.",
+    "gpwUpdated_few": "Zaktualizowano {{count}} ceny z {{instruments}} instrumentów w pliku",
+    "gpwUpdated_many": "Zaktualizowano {{count}} cen z {{instruments}} instrumentów w pliku",
+    "gpwOnlyIndices": "To plik z indeksami (WIG, mWIG40…), nie ma w nim cen akcji. W archiwum GPW wybierz typ „Akcje” i pobierz plik ponownie."
   },
   "data": {
     "tables": {
@@ -286,6 +301,7 @@
     "price_asset_unknown": "Ten walor już nie istnieje.",
     "asset_not_found": "Ten walor już nie istnieje.",
     "backup_unrecognized_file": "Ten plik nie jest kopią zapasową my-invests.",
-    "backup_newer_version": "Ta kopia pochodzi z nowszej wersji aplikacji. Najpierw zaktualizuj aplikację."
+    "backup_newer_version": "Ta kopia pochodzi z nowszej wersji aplikacji. Najpierw zaktualizuj aplikację.",
+    "gpw_unrecognized_file": "Ten plik nie jest plikiem z archiwum notowań GPW (.xls)."
   }
 }
