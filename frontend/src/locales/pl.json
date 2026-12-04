@@ -187,7 +187,8 @@
     "operations": "Operacje",
     "accounts": "Konta",
     "import": "Import z myfund",
-    "assets": "Walory"
+    "assets": "Walory",
+    "data": "Dane"
   },
   "quickAdd": {
     "title": "Dodaj",
@@ -207,6 +208,48 @@
     "newPrice": "Ustaw cenę",
     "market": "Rynek",
     "marketPlaceholder": "np. GPW, NASDAQ"
+  },
+  "data": {
+    "tables": {
+      "portfolios_one": "{{count}} portfel",
+      "portfolios_few": "{{count}} portfele",
+      "portfolios_many": "{{count}} portfeli",
+      "portfolios_other": "{{count}} portfeli",
+      "accounts_one": "{{count}} konto",
+      "accounts_few": "{{count}} konta",
+      "accounts_many": "{{count}} kont",
+      "accounts_other": "{{count}} kont",
+      "assets_one": "{{count}} walor",
+      "assets_few": "{{count}} walory",
+      "assets_many": "{{count}} walorów",
+      "assets_other": "{{count}} walorów",
+      "operations_one": "{{count}} operacja",
+      "operations_few": "{{count}} operacje",
+      "operations_many": "{{count}} operacji",
+      "operations_other": "{{count}} operacji",
+      "prices_one": "{{count}} cena",
+      "prices_few": "{{count}} ceny",
+      "prices_many": "{{count}} cen",
+      "prices_other": "{{count}} cen",
+      "settings_one": "{{count}} ustawienie",
+      "settings_few": "{{count}} ustawienia",
+      "settings_many": "{{count}} ustawień",
+      "settings_other": "{{count}} ustawień"
+    },
+    "backupTitle": "Kopia zapasowa",
+    "backupHint": "Zapisuje wszystkie dane (portfele, konta, walory, operacje, ceny i ustawienia) do jednego pliku JSON. Trzymaj go poza tym komputerem, np. na dysku w chmurze.",
+    "backupButton": "Zapisz kopię…",
+    "backupSaved": "Zapisano kopię: {{contents}}.",
+    "restoreTitle": "Przywróć z kopii",
+    "restoreHint": "Zastępuje WSZYSTKIE obecne dane zawartością pliku kopii. Wcześniej obecne dane są automatycznie zapisywane obok bazy, więc zmianę da się cofnąć.",
+    "restoreButton": "Przywróć…",
+    "restoreConfirm": "Tak, zastąp wszystkie dane",
+    "restored": "Przywrócono: {{contents}}. Poprzednie dane zapisano w pliku poniżej. Przeładuj aplikację, aby zobaczyć przywrócone dane.",
+    "reload": "Przeładuj aplikację",
+    "csvTitle": "Eksport operacji do CSV",
+    "csvHint": "Zapisuje operacje portfela „{{portfolio}}” jako CSV w UTF-8 z kropką dziesiętną, do arkusza kalkulacyjnego lub własnych skryptów.",
+    "csvButton": "Eksportuj CSV…",
+    "csvSaved": "Wyeksportowano: {{contents}}."
   },
   "errors": {
     "portfolio_name_required": "Podaj nazwę portfela.",
@@ -241,6 +284,8 @@
     "price_date_invalid": "Podaj poprawną datę.",
     "price_invalid": "Podaj cenę większą od zera.",
     "price_asset_unknown": "Ten walor już nie istnieje.",
-    "asset_not_found": "Ten walor już nie istnieje."
+    "asset_not_found": "Ten walor już nie istnieje.",
+    "backup_unrecognized_file": "Ten plik nie jest kopią zapasową my-invests.",
+    "backup_newer_version": "Ta kopia pochodzi z nowszej wersji aplikacji. Najpierw zaktualizuj aplikację."
   }
 }

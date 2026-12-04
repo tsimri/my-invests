@@ -550,3 +550,22 @@ button.icon-action.accent {
 .filter-bar .filter-chip {
   margin-bottom: 0;
 }
+
+.menu-section {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 8px;
+}
+
+.panel.notice {
+  border-color: var(--accent);
+}
+
+.panel.notice p {
+  margin: 0 0 8px;
+}
+
+button.danger-button {
+  background: var(--danger);
+  border-color: var(--danger);
+}

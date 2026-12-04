@@ -14,6 +14,7 @@ import { Latest as LatestPrices } from "../../bindings/my-invests/internal/price
 import { translateError } from "../i18n";
 import { AccountsPanel } from "./AccountsPanel";
 import { AssetsPanel } from "./AssetsPanel";
+import { DataPanel } from "./DataPanel";
 import { HoldingAction, HoldingsPanel } from "./HoldingsPanel";
 import { MyfundImport } from "./MyfundImport";
 import { OperationForm, OperationPreset } from "./OperationForm";
@@ -173,6 +174,8 @@ export function PortfolioView({ portfolio, section, onSectionChange, requestedOp
           onChanged={reload}
         />
       )}
+
+      {section === "data" && <DataPanel portfolio={portfolio} />}
 
       {section === "import" && (
         <MyfundImport

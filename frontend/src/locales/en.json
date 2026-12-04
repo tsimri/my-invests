@@ -181,7 +181,8 @@
     "operations": "Operations",
     "accounts": "Accounts",
     "import": "Import from myfund",
-    "assets": "Assets"
+    "assets": "Assets",
+    "data": "Data"
   },
   "quickAdd": {
     "title": "Add",
@@ -201,6 +202,36 @@
     "newPrice": "Set price",
     "market": "Market",
     "marketPlaceholder": "e.g. GPW, NASDAQ"
+  },
+  "data": {
+    "tables": {
+      "portfolios_one": "{{count}} portfolio",
+      "portfolios_other": "{{count}} portfolios",
+      "accounts_one": "{{count}} account",
+      "accounts_other": "{{count}} accounts",
+      "assets_one": "{{count}} asset",
+      "assets_other": "{{count}} assets",
+      "operations_one": "{{count}} operation",
+      "operations_other": "{{count}} operations",
+      "prices_one": "{{count}} price",
+      "prices_other": "{{count}} prices",
+      "settings_one": "{{count}} setting",
+      "settings_other": "{{count}} settings"
+    },
+    "backupTitle": "Backup",
+    "backupHint": "Saves all data (portfolios, accounts, assets, operations, prices and settings) to one JSON file. Keep it outside this computer, e.g. on a cloud drive.",
+    "backupButton": "Save backup…",
+    "backupSaved": "Backup saved: {{contents}}.",
+    "restoreTitle": "Restore from backup",
+    "restoreHint": "Replaces ALL current data with the contents of a backup file. Before that, the current data is saved automatically next to the database, so the change can be undone.",
+    "restoreButton": "Restore…",
+    "restoreConfirm": "Yes, replace all data",
+    "restored": "Restored: {{contents}}. The previous data was saved to the file below. Reload the app to see the restored data.",
+    "reload": "Reload app",
+    "csvTitle": "Export operations to CSV",
+    "csvHint": "Saves the operations of portfolio “{{portfolio}}” as UTF-8 CSV with dot decimals, for spreadsheets or your own scripts.",
+    "csvButton": "Export CSV…",
+    "csvSaved": "Exported {{contents}}."
   },
   "errors": {
     "portfolio_name_required": "Enter a portfolio name.",
@@ -235,6 +266,8 @@
     "price_date_invalid": "Enter a valid date.",
     "price_invalid": "Enter a price greater than zero.",
     "price_asset_unknown": "This asset no longer exists.",
-    "asset_not_found": "This asset no longer exists."
+    "asset_not_found": "This asset no longer exists.",
+    "backup_unrecognized_file": "This file is not a my-invests backup.",
+    "backup_newer_version": "This backup comes from a newer version of the app. Update the app first."
   }
 }
