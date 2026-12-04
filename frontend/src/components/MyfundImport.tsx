@@ -122,7 +122,7 @@ export function MyfundImport({ portfolioId, accounts, onClose }: Props) {
   return (
     <div className="stack">
       <header className="view-header">
-        <h2>{t("import.title")}</h2>
+        <p className="muted">{t("import.hint")}</p>
         <div className="actions">
           <button type="button" className="secondary" onClick={onClose} disabled={busy}>
             {t("import.cancel")}
@@ -132,7 +132,6 @@ export function MyfundImport({ portfolioId, accounts, onClose }: Props) {
           </button>
         </div>
       </header>
-      <p className="muted">{t("import.hint")}</p>
       {error && (
         <p className="error" role="alert">
           {error}

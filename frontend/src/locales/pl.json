@@ -9,21 +9,18 @@
   },
   "portfolios": {
     "title": "Portfele",
-    "empty": "Nie masz jeszcze portfeli. Utwórz pierwszy poniżej.",
+    "empty": "Nie masz jeszcze portfeli. Utwórz pierwszy powyżej.",
     "newName": "Nazwa portfela",
-    "create": "Utwórz portfel",
-    "count_one": "{{count}} portfel",
-    "count_few": "{{count}} portfele",
-    "count_many": "{{count}} portfeli",
-    "count_other": "{{count}} portfela",
-    "select": "Wybierz lub utwórz portfel."
+    "create": "Utwórz portfel"
   },
   "accounts": {
     "title": "Konta",
     "empty": "Brak kont. Dodaj konto poniżej albo zaimportuj historię z myfund.",
     "newName": "Nazwa konta",
     "kind": "Typ",
-    "create": "Dodaj konto"
+    "create": "Dodaj konto",
+    "name": "Konto",
+    "negativeCashHint": "Ujemna gotówka zwykle oznacza, że wpłata trafiła na inne konto. Popraw jej konto w Operacjach."
   },
   "accountKind": {
     "regular": "Zwykłe",
@@ -54,7 +51,12 @@
     "quantity": "Liczba",
     "price": "Cena",
     "cash": "Gotówka",
-    "comment": "Komentarz"
+    "comment": "Komentarz",
+    "add": "Dodaj operację",
+    "edit": "Edytuj",
+    "delete": "Usuń",
+    "confirmDelete": "Potwierdź usunięcie",
+    "needAccount": "Najpierw dodaj konto (Konta w menu)."
   },
   "operationType": {
     "deposit": "Wpłata",
@@ -64,7 +66,6 @@
     "dividend": "Dywidenda"
   },
   "import": {
-    "start": "Import z myfund",
     "title": "Import z myfund",
     "hint": "W myfund otwórz historię operacji portfela i wyeksportuj ją do CSV, a potem wybierz ten plik.",
     "chooseFile": "Wybierz plik CSV",
@@ -109,6 +110,65 @@
     "missing_balance": "Nie da się wyliczyć kwoty w PLN (brak wcześniejszego salda)",
     "asset_missing": "Operacja bez waloru"
   },
+  "holdings": {
+    "empty": "Brak operacji.",
+    "netDeposits": "Wpłaty netto",
+    "cost": "Koszt",
+    "cash": "Gotówka",
+    "realizedGain": "Zysk zrealizowany",
+    "dividends": "Dywidendy",
+    "averagePrice": "Śr. cena zakupu",
+    "showClosed": "Pokaż zamknięte pozycje",
+    "valuationLater": "Koszt zawiera prowizje (metoda średniej ceny). Cena aktualna, wartość i zysk niezrealizowany pojawią się razem z notowaniami.",
+    "wholePortfolio": "Cały portfel",
+    "cashGroup": "Gotówka",
+    "cashRow": "Gotówka",
+    "quantity": "Liczba jednostek",
+    "share": "Udział",
+    "shareHint": "Udział w portfelu według kosztu; po dodaniu notowań będzie liczony od wartości rynkowej.",
+    "period": "Okres inwestycji [dni]"
+  },
+  "holdingWarning": {
+    "oversold": {
+      "label": "sprzedano więcej niż kupiono",
+      "hint": "Sprzedaż przekracza zakupy. Prawdopodobnie brakuje operacji albo jest w niej błąd."
+    },
+    "mixed_currencies": {
+      "label": "różne waluty",
+      "hint": "Transakcje tej pozycji rozliczano w różnych walutach, więc koszt nie jest wiarygodny."
+    }
+  },
+  "operationForm": {
+    "addTitle": "Nowa operacja",
+    "editTitle": "Edycja operacji",
+    "newAsset": "+ Nowy walor…",
+    "sharesHeld": "Liczba posiadanych akcji",
+    "dividendPerShare": "Dywidenda na akcję",
+    "fee": "Prowizja",
+    "tax": "Podatek",
+    "amount": "Kwota gotówki",
+    "cashCurrency": "Waluta gotówki",
+    "save": "Zapisz",
+    "amountHint": "Wyliczona z liczby, ceny, prowizji i podatku. Możesz ją nadpisać kwotą z potwierdzenia od brokera.",
+    "amountForeignHint": "Cena i gotówka są w różnych walutach: wpisz kwotę faktycznie pobraną z konta lub na nie wpłaconą.",
+    "amountCashHint": "Kwota wpłacona lub wypłacona."
+  },
+  "menu": {
+    "portfolio": "Portfel",
+    "holdings": "Pozycje",
+    "operations": "Operacje",
+    "accounts": "Konta",
+    "import": "Import z myfund"
+  },
+  "quickAdd": {
+    "title": "Dodaj",
+    "portfolio": "Nowy portfel",
+    "deposit": "Dodaj wpłatę",
+    "withdrawal": "Dodaj wypłatę",
+    "buy": "Kup",
+    "sell": "Sprzedaj",
+    "dividend": "Dodaj dywidendę"
+  },
   "errors": {
     "portfolio_name_required": "Podaj nazwę portfela.",
     "portfolio_name_taken": "Portfel o tej nazwie już istnieje.",
@@ -121,6 +181,23 @@
     "myfund_account_not_mapped": "Wybierz, dokąd importować konto myfund {{detail}}.",
     "myfund_operation_unassigned": "Wybierz konto dla każdej wpłaty i wypłaty.",
     "myfund_unknown_account": "Wybrane konto nie należy do tego portfela.",
-    "myfund_asset_kind_invalid": "Wybierz typ waloru {{detail}}."
+    "myfund_asset_kind_invalid": "Wybierz typ waloru {{detail}}.",
+    "operation_type_invalid": "Wybierz typ operacji.",
+    "operation_account_required": "Wybierz konto.",
+    "operation_account_unknown": "Wybrane konto już nie istnieje.",
+    "operation_date_invalid": "Podaj poprawną datę i godzinę.",
+    "operation_asset_required": "Wybierz walor.",
+    "operation_asset_unknown": "Wybrany walor już nie istnieje.",
+    "operation_asset_not_allowed": "Wpłata i wypłata nie mogą mieć waloru.",
+    "operation_number_invalid": "Jedna z liczb jest niepoprawna.",
+    "operation_quantity_invalid": "Podaj liczbę większą od zera.",
+    "operation_amount_invalid": "Podaj kwotę gotówki większą od zera.",
+    "operation_currency_invalid": "Podaj trzyliterowy kod waluty, np. PLN.",
+    "operation_not_found": "Ta operacja już nie istnieje.",
+    "asset_name_required": "Podaj nazwę waloru.",
+    "asset_symbol_required": "Podaj symbol waloru.",
+    "asset_kind_invalid": "Wybierz typ waloru.",
+    "asset_currency_invalid": "Podaj trzyliterowy kod waluty, np. PLN.",
+    "asset_symbol_taken": "Walor z tym symbolem już istnieje. Wybierz go z listy."
   }
 }

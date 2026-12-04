@@ -9,19 +9,18 @@
   },
   "portfolios": {
     "title": "Portfolios",
-    "empty": "No portfolios yet. Create the first one below.",
+    "empty": "No portfolios yet. Create the first one above.",
     "newName": "Portfolio name",
-    "create": "Create portfolio",
-    "count_one": "{{count}} portfolio",
-    "count_other": "{{count}} portfolios",
-    "select": "Select or create a portfolio."
+    "create": "Create portfolio"
   },
   "accounts": {
     "title": "Accounts",
     "empty": "No accounts yet. Add one below or import a myfund history.",
     "newName": "Account name",
     "kind": "Type",
-    "create": "Add account"
+    "create": "Add account",
+    "name": "Account",
+    "negativeCashHint": "Negative cash usually means a deposit was assigned to another account. Fix its account in Operations."
   },
   "accountKind": {
     "regular": "Regular",
@@ -50,7 +49,12 @@
     "quantity": "Quantity",
     "price": "Price",
     "cash": "Cash",
-    "comment": "Comment"
+    "comment": "Comment",
+    "add": "Add operation",
+    "edit": "Edit",
+    "delete": "Delete",
+    "confirmDelete": "Confirm delete",
+    "needAccount": "Add an account first (Accounts in the menu)."
   },
   "operationType": {
     "deposit": "Deposit",
@@ -60,7 +64,6 @@
     "dividend": "Dividend"
   },
   "import": {
-    "start": "Import from myfund",
     "title": "Import from myfund",
     "hint": "In myfund, open the portfolio's operation history and export it to CSV, then choose that file.",
     "chooseFile": "Choose CSV file",
@@ -103,6 +106,65 @@
     "missing_balance": "Cannot work out the amount in PLN (no earlier cash balance)",
     "asset_missing": "Operation without an asset"
   },
+  "holdings": {
+    "empty": "No operations yet.",
+    "netDeposits": "Net deposits",
+    "cost": "Cost",
+    "cash": "Cash",
+    "realizedGain": "Realized gain",
+    "dividends": "Dividends",
+    "averagePrice": "Avg. purchase price",
+    "showClosed": "Show closed positions",
+    "valuationLater": "Cost includes fees (average cost). Current price, value and unrealized gain arrive with quotes.",
+    "wholePortfolio": "Whole portfolio",
+    "cashGroup": "Cash",
+    "cashRow": "Cash",
+    "quantity": "Units",
+    "share": "Share",
+    "shareHint": "Share of the portfolio by cost; it switches to market value once quotes are available.",
+    "period": "Held [days]"
+  },
+  "holdingWarning": {
+    "oversold": {
+      "label": "more sold than bought",
+      "hint": "Sales exceed purchases. An operation is probably missing or mistyped."
+    },
+    "mixed_currencies": {
+      "label": "mixed currencies",
+      "hint": "Trades of this position were settled in different currencies, so the cost is not reliable."
+    }
+  },
+  "operationForm": {
+    "addTitle": "New operation",
+    "editTitle": "Edit operation",
+    "newAsset": "+ New asset…",
+    "sharesHeld": "Shares held",
+    "dividendPerShare": "Dividend per share",
+    "fee": "Fee",
+    "tax": "Tax",
+    "amount": "Cash amount",
+    "cashCurrency": "Cash currency",
+    "save": "Save",
+    "amountHint": "Calculated from quantity, price, fee and tax. You can overwrite it with the amount from your broker.",
+    "amountForeignHint": "Price and cash are in different currencies: enter the amount actually charged or credited to the account.",
+    "amountCashHint": "Amount paid in or taken out."
+  },
+  "menu": {
+    "portfolio": "Portfolio",
+    "holdings": "Holdings",
+    "operations": "Operations",
+    "accounts": "Accounts",
+    "import": "Import from myfund"
+  },
+  "quickAdd": {
+    "title": "Add",
+    "portfolio": "New portfolio",
+    "deposit": "Add deposit",
+    "withdrawal": "Add withdrawal",
+    "buy": "Buy",
+    "sell": "Sell",
+    "dividend": "Add dividend"
+  },
   "errors": {
     "portfolio_name_required": "Enter a portfolio name.",
     "portfolio_name_taken": "A portfolio with this name already exists.",
@@ -115,6 +177,23 @@
     "myfund_account_not_mapped": "Choose a target for myfund account {{detail}}.",
     "myfund_operation_unassigned": "Choose an account for every deposit and withdrawal.",
     "myfund_unknown_account": "The selected account does not belong to this portfolio.",
-    "myfund_asset_kind_invalid": "Choose a type for asset {{detail}}."
+    "myfund_asset_kind_invalid": "Choose a type for asset {{detail}}.",
+    "operation_type_invalid": "Choose an operation type.",
+    "operation_account_required": "Choose an account.",
+    "operation_account_unknown": "The selected account no longer exists.",
+    "operation_date_invalid": "Enter a valid date and time.",
+    "operation_asset_required": "Choose an asset.",
+    "operation_asset_unknown": "The selected asset no longer exists.",
+    "operation_asset_not_allowed": "Deposits and withdrawals cannot have an asset.",
+    "operation_number_invalid": "One of the numbers is not valid.",
+    "operation_quantity_invalid": "Enter a quantity greater than zero.",
+    "operation_amount_invalid": "Enter a cash amount greater than zero.",
+    "operation_currency_invalid": "Enter a three-letter currency code, e.g. PLN.",
+    "operation_not_found": "This operation no longer exists.",
+    "asset_name_required": "Enter the asset name.",
+    "asset_symbol_required": "Enter the asset symbol.",
+    "asset_kind_invalid": "Choose the asset type.",
+    "asset_currency_invalid": "Enter a three-letter currency code, e.g. PLN.",
+    "asset_symbol_taken": "An asset with this symbol already exists. Select it from the list."
   }
 }

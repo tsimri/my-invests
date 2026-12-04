@@ -43,6 +43,7 @@ internal/portfolio       portfolios service
 internal/account         accounts within a portfolio (regular, IKE, IKZE)
 internal/asset           assets (stocks, ETFs, bonds, metals, ...)
 internal/operation       operation history, the source of all holdings
+internal/holding         positions and cash balances derived from operations (average cost)
 internal/myfund          one-off importer of the myfund.pl operation history CSV
 internal/settings        user settings (language)
 frontend/src             React UI, translations in frontend/src/locales
