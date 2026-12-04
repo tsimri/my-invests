@@ -13,4 +13,4 @@ frontend/bindings
 *.db-wal
 *.sqlite
 *.csv
-!testdata/**/*.csv
+!**/testdata/**/*.csv

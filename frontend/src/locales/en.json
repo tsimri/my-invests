@@ -13,11 +13,108 @@
     "newName": "Portfolio name",
     "create": "Create portfolio",
     "count_one": "{{count}} portfolio",
-    "count_other": "{{count}} portfolios"
+    "count_other": "{{count}} portfolios",
+    "select": "Select or create a portfolio."
+  },
+  "accounts": {
+    "title": "Accounts",
+    "empty": "No accounts yet. Add one below or import a myfund history.",
+    "newName": "Account name",
+    "kind": "Type",
+    "create": "Add account"
+  },
+  "accountKind": {
+    "regular": "Regular",
+    "ike": "IKE",
+    "ikze": "IKZE",
+    "other": "Other"
+  },
+  "assetKind": {
+    "stock": "Stock",
+    "etf": "ETF",
+    "treasury_bond": "Treasury bond",
+    "metal": "Precious metal",
+    "real_estate": "Real estate",
+    "crypto": "Crypto",
+    "other": "Other"
+  },
+  "operations": {
+    "title": "Operations",
+    "empty": "No operations yet.",
+    "count_one": "{{count}} operation",
+    "count_other": "{{count}} operations",
+    "date": "Date",
+    "type": "Operation",
+    "account": "Account",
+    "asset": "Asset",
+    "quantity": "Quantity",
+    "price": "Price",
+    "cash": "Cash",
+    "comment": "Comment"
+  },
+  "operationType": {
+    "deposit": "Deposit",
+    "withdrawal": "Withdrawal",
+    "buy": "Buy",
+    "sell": "Sell",
+    "dividend": "Dividend"
+  },
+  "import": {
+    "start": "Import from myfund",
+    "title": "Import from myfund",
+    "hint": "In myfund, open the portfolio's operation history and export it to CSV, then choose that file.",
+    "chooseFile": "Choose CSV file",
+    "cancel": "Cancel",
+    "back": "Back to portfolio",
+    "summary": "{{pending}} operations to import, {{alreadyImported}} already imported, {{skipped}} rows skipped.",
+    "accounts": "Accounts",
+    "accountsHint": "Each myfund investment account becomes an account here. Create a new one or merge it into an existing account.",
+    "myfundAccount": "myfund account",
+    "target": "Import into",
+    "createAccount": "New account",
+    "newAccountName": "New account name",
+    "assets": "New assets",
+    "symbol": "Symbol",
+    "assetName": "Name",
+    "currency": "Currency",
+    "assetKind": "Type",
+    "cashOperations": "Deposits and withdrawals to confirm",
+    "cashOperationsHint": "myfund keeps cash per portfolio, so these operations have no account. Check the suggested account for each one.",
+    "suggestedBy": "Suggested from",
+    "skipped": "Skipped rows",
+    "line": "Line",
+    "value": "Value",
+    "reason": "Reason",
+    "confirm_one": "Import {{count}} operation",
+    "confirm_other": "Import {{count}} operations",
+    "done": "Imported {{imported}} operations ({{alreadyImported}} were already imported). Created {{accountsCreated}} accounts and {{assetsCreated}} assets."
+  },
+  "accountSource": {
+    "comment": "comment",
+    "nearest_operation": "nearest trade",
+    "none": "no suggestion",
+    "row": "file",
+    "funded_purchase": "funded purchase"
+  },
+  "skipReason": {
+    "dividend_in_transit": "myfund bookkeeping of a dividend in transit; the payment is imported as a dividend",
+    "unsupported_operation": "Operation type not supported yet",
+    "foreign_currency_cash": "Cash operation in a foreign currency is not supported yet",
+    "missing_balance": "Cannot work out the amount in PLN (no earlier cash balance)",
+    "asset_missing": "Operation without an asset"
   },
   "errors": {
     "portfolio_name_required": "Enter a portfolio name.",
     "portfolio_name_taken": "A portfolio with this name already exists.",
-    "unexpected": "Something went wrong: {{message}}"
+    "unexpected": "Something went wrong: {{message}}",
+    "account_name_required": "Enter an account name.",
+    "account_name_taken": "An account with this name already exists in this portfolio.",
+    "account_kind_invalid": "Choose an account type.",
+    "myfund_unrecognized_file": "This file does not look like a myfund operation history export.",
+    "myfund_invalid_row": "The file contains a row that cannot be read ({{detail}}).",
+    "myfund_account_not_mapped": "Choose a target for myfund account {{detail}}.",
+    "myfund_operation_unassigned": "Choose an account for every deposit and withdrawal.",
+    "myfund_unknown_account": "The selected account does not belong to this portfolio.",
+    "myfund_asset_kind_invalid": "Choose a type for asset {{detail}}."
   }
 }

@@ -6,8 +6,7 @@ import (
 	"fmt"
 	"strings"
 
-	"modernc.org/sqlite"
-	sqlite3 "modernc.org/sqlite/lib"
+	"my-invests/internal/storage"
 )
 
 // Error messages are stable codes; the frontend translates them.
@@ -54,7 +53,7 @@ func (s *Service) Create(name string) (Portfolio, error) {
 	}
 
 	result, err := s.db.Exec(`INSERT INTO portfolios (name) VALUES (?)`, name)
-	if isUniqueViolation(err) {
+	if storage.IsUniqueViolation(err) {
 		return Portfolio{}, ErrNameTaken
 	}
 	if err != nil {
@@ -66,9 +65,4 @@ func (s *Service) Create(name string) (Portfolio, error) {
 		return Portfolio{}, fmt.Errorf("read new portfolio id: %w", err)
 	}
 	return Portfolio{ID: id, Name: name}, nil
-}
-
-func isUniqueViolation(err error) bool {
-	var sqliteErr *sqlite.Error
-	return errors.As(err, &sqliteErr) && sqliteErr.Code() == sqlite3.SQLITE_CONSTRAINT_UNIQUE
 }

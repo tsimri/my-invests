@@ -40,6 +40,10 @@ Set `MY_INVESTS_DB=/path/to/file.db` to use a different database (for example de
 main.go                  application entry point and service wiring
 internal/storage         SQLite connection and embedded SQL migrations
 internal/portfolio       portfolios service
+internal/account         accounts within a portfolio (regular, IKE, IKZE)
+internal/asset           assets (stocks, ETFs, bonds, metals, ...)
+internal/operation       operation history, the source of all holdings
+internal/myfund          one-off importer of the myfund.pl operation history CSV
 internal/settings        user settings (language)
 frontend/src             React UI, translations in frontend/src/locales
 ```

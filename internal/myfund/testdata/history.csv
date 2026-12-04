@@ -1,0 +1,18 @@
+Data;Operacja;Konto;Walor;Waluta;"Liczba jednostek";Cena;Prowizja;Podatek;Wartoœæ;"Stan konta po operacji";"Liczba jednostek po operacji";"Konto inwestycyjne";"Automatycznie dodana";Komentarz;
+"2024-09-03";Konwersja walut;Gotówka;"Gotówka";PLN;-;-;-;-;"0,00";"700,00"; ;" ";Nie;" ";
+"2024-09-02";Wp³ata;Gotówka;"Gotówka";PLN;-;-;-;-;"100,00";"700,00"; ;" ";Nie;"ikze";
+"2024-09-02";Wp³ata;Gotówka;"Gotówka";PLN;-;-;-;-;"100,00";"600,00"; ;" ";Nie;"ikze";
+"2024-09-01";Wp³ata (Uzgodnienie salda konta);Gotówka;"Gotówka";PLN;-;-;-;-;"14,00";"500,00"; ;" ";Nie;"Synchronizacja z ike i ikze";
+"2024-08-02";Wyp³ata;Gotówka;"Gotówka";PLN;-;-;-;-;"-1 000,00";"486,00"; ;" ";Nie;"rebalancing";
+"2024-08-01";Sprzeda¿;Gotówka;"IFIRMA (IFI)";PLN;-50;25,00;5,00;0,00;"1 245,00";"1 486,00";50;"Broker IKE";Nie;"realizacja zysków";
+"2024-07-01";Kupno;Gotówka;"Z³ota moneta Maple Leaf (Liœæ Klonu), 1/2 oz";PLN;1;1 500,00;0,00;0,00;"-1 500,00";"241,00";1;"Bez konta";Nie;" ";
+"2024-06-20";Wyp³ata dywidendy w drodze;Dywidenda w drodze dla IFIRMA;"Gotówka (IFIRMA (IFI))";PLN;-;-;-;-;"-30,00";"0"; ;" ";Tak;"Wyp³ata dywidendy w drodze dodana automatycznie";
+"2024-06-20";Dywidenda;Gotówka;"IFIRMA (IFI)";PLN;100;0,30;-;0,00;"30,00";"1 741,00"; ;"Broker IKE";Tak;"Dywidenda dodana automatycznie";
+"2024-06-10";Dywidenda w drodze;Dywidenda w drodze dla IFIRMA;"Gotówka (IFIRMA (IFI))";PLN;-;-;-;-;"30,00";"30,00"; ;" ";Tak;"Dywidenda w drodze dodana automatycznie";
+"2024-04-10 12:00";Kupno;Gotówka;"IFIRMA (IFI)";PLN;100;20,00;5,00;0,00;"-2 005,00";"1 711,00";100;"Broker IKE";Nie;" ";
+"2024-04-10 12:00";Wp³ata;Gotówka;"Gotówka";PLN;-;-;-;-;"2 005,00";"3 716,00"; ;" ";Tak;"Automatyczna wp³ata dla kupna IFIRMA  (IFI)";
+"2024-03-01";Kupno;Gotówka;"iShares MSCI ACWI UCITS ETF (Acc) (IUSQ.DE)";EUR;10;80,00;4,00;0,00;"-804,00";"1 711,00";10;"Broker IKE";Nie;" ";
+"2024-02-01 10:00";Kupno;Gotówka;"Vanguard FTSE All-World UCITS ETF Accumulation (VWCE.DE)";PLN;4;450,00;5,00;0,00;"-1 805,00";"5 195,00";4;"Broker IKZE";Nie;" ";
+"2024-01-05";Wp³ata;Gotówka;"Gotówka";PLN;-;-;-;-;"2 000,00";"7 000,00"; ;" ";Nie;"ikze";
+"2024-01-03";Kupno;Gotówka;"EDO0134";PLN;50;100,00;0,00;0,00;"-5 000,00";"5 000,00";50;"IKE Obligacje";Nie;" ";
+"2024-01-02";Wp³ata;Gotówka;"Gotówka";PLN;-;-;-;-;"10 000,00";"10 000,00"; ;" ";Nie;"IKE 2024";

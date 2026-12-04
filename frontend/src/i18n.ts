@@ -33,9 +33,11 @@ export async function changeLanguage(lang: SupportedLanguage): Promise<void> {
   document.documentElement.lang = lang;
 }
 
-// Go services return stable error codes as messages; see the Err* variables in internal/.
+// Go services return stable error codes as messages, optionally followed by
+// ": detail" (e.g. a line number); see the Err* variables in internal/.
 export function translateError(t: TFunction, error: unknown): string {
   const message = error instanceof Error ? error.message : String(error);
-  const key = `errors.${message}`;
-  return i18n.exists(key) ? t(key) : t("errors.unexpected", { message });
+  const [code, ...rest] = message.split(": ");
+  const key = `errors.${code}`;
+  return i18n.exists(key) ? t(key, { detail: rest.join(": ") }) : t("errors.unexpected", { message });
 }

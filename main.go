@@ -9,6 +9,10 @@ import (
 
 	"github.com/wailsapp/wails/v3/pkg/application"
 
+	"my-invests/internal/account"
+	"my-invests/internal/asset"
+	"my-invests/internal/myfund"
+	"my-invests/internal/operation"
 	"my-invests/internal/portfolio"
 	"my-invests/internal/settings"
 	"my-invests/internal/storage"
@@ -35,6 +39,10 @@ func main() {
 		Description: "Local-first investment portfolio tracker",
 		Services: []application.Service{
 			application.NewService(portfolio.NewService(db)),
+			application.NewService(account.NewService(db)),
+			application.NewService(asset.NewService(db)),
+			application.NewService(operation.NewService(db)),
+			application.NewService(myfund.NewService(db)),
 			application.NewService(settings.NewService(db)),
 		},
 		Assets: application.AssetOptions{

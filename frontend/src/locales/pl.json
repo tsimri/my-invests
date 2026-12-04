@@ -15,11 +15,112 @@
     "count_one": "{{count}} portfel",
     "count_few": "{{count}} portfele",
     "count_many": "{{count}} portfeli",
-    "count_other": "{{count}} portfela"
+    "count_other": "{{count}} portfela",
+    "select": "Wybierz lub utwórz portfel."
+  },
+  "accounts": {
+    "title": "Konta",
+    "empty": "Brak kont. Dodaj konto poniżej albo zaimportuj historię z myfund.",
+    "newName": "Nazwa konta",
+    "kind": "Typ",
+    "create": "Dodaj konto"
+  },
+  "accountKind": {
+    "regular": "Zwykłe",
+    "ike": "IKE",
+    "ikze": "IKZE",
+    "other": "Inne"
+  },
+  "assetKind": {
+    "stock": "Akcje",
+    "etf": "ETF",
+    "treasury_bond": "Obligacje skarbowe",
+    "metal": "Metal szlachetny",
+    "real_estate": "Nieruchomość",
+    "crypto": "Kryptowaluta",
+    "other": "Inne"
+  },
+  "operations": {
+    "title": "Operacje",
+    "empty": "Brak operacji.",
+    "count_one": "{{count}} operacja",
+    "count_few": "{{count}} operacje",
+    "count_many": "{{count}} operacji",
+    "count_other": "{{count}} operacji",
+    "date": "Data",
+    "type": "Operacja",
+    "account": "Konto",
+    "asset": "Walor",
+    "quantity": "Liczba",
+    "price": "Cena",
+    "cash": "Gotówka",
+    "comment": "Komentarz"
+  },
+  "operationType": {
+    "deposit": "Wpłata",
+    "withdrawal": "Wypłata",
+    "buy": "Kupno",
+    "sell": "Sprzedaż",
+    "dividend": "Dywidenda"
+  },
+  "import": {
+    "start": "Import z myfund",
+    "title": "Import z myfund",
+    "hint": "W myfund otwórz historię operacji portfela i wyeksportuj ją do CSV, a potem wybierz ten plik.",
+    "chooseFile": "Wybierz plik CSV",
+    "cancel": "Anuluj",
+    "back": "Wróć do portfela",
+    "summary": "Do zaimportowania: {{pending}}, już zaimportowane: {{alreadyImported}}, pominięte wiersze: {{skipped}}.",
+    "accounts": "Konta",
+    "accountsHint": "Każde konto inwestycyjne z myfund staje się tu kontem. Utwórz nowe albo połącz je z istniejącym.",
+    "myfundAccount": "Konto w myfund",
+    "target": "Importuj do",
+    "createAccount": "Nowe konto",
+    "newAccountName": "Nazwa nowego konta",
+    "assets": "Nowe walory",
+    "symbol": "Symbol",
+    "assetName": "Nazwa",
+    "currency": "Waluta",
+    "assetKind": "Typ",
+    "cashOperations": "Wpłaty i wypłaty do potwierdzenia",
+    "cashOperationsHint": "myfund trzyma gotówkę na poziomie portfela, więc te operacje nie mają konta. Sprawdź podpowiedziane konto dla każdej z nich.",
+    "suggestedBy": "Podpowiedź na podstawie",
+    "skipped": "Pominięte wiersze",
+    "line": "Wiersz",
+    "value": "Wartość",
+    "reason": "Powód",
+    "confirm_one": "Importuj {{count}} operację",
+    "confirm_few": "Importuj {{count}} operacje",
+    "confirm_many": "Importuj {{count}} operacji",
+    "confirm_other": "Importuj {{count}} operacji",
+    "done": "Zaimportowano operacje: {{imported}} (wcześniej zaimportowane: {{alreadyImported}}). Utworzone konta: {{accountsCreated}}, walory: {{assetsCreated}}."
+  },
+  "accountSource": {
+    "comment": "komentarza",
+    "nearest_operation": "najbliższej transakcji",
+    "none": "brak podpowiedzi",
+    "row": "pliku",
+    "funded_purchase": "finansowanego zakupu"
+  },
+  "skipReason": {
+    "dividend_in_transit": "Księgowanie myfund dla dywidendy w drodze; sama wypłata trafia do importu jako dywidenda",
+    "unsupported_operation": "Ten typ operacji nie jest jeszcze obsługiwany",
+    "foreign_currency_cash": "Operacje gotówkowe w obcej walucie nie są jeszcze obsługiwane",
+    "missing_balance": "Nie da się wyliczyć kwoty w PLN (brak wcześniejszego salda)",
+    "asset_missing": "Operacja bez waloru"
   },
   "errors": {
     "portfolio_name_required": "Podaj nazwę portfela.",
     "portfolio_name_taken": "Portfel o tej nazwie już istnieje.",
-    "unexpected": "Coś poszło nie tak: {{message}}"
+    "unexpected": "Coś poszło nie tak: {{message}}",
+    "account_name_required": "Podaj nazwę konta.",
+    "account_name_taken": "Konto o tej nazwie już istnieje w tym portfelu.",
+    "account_kind_invalid": "Wybierz typ konta.",
+    "myfund_unrecognized_file": "Ten plik nie wygląda na eksport historii operacji z myfund.",
+    "myfund_invalid_row": "Plik zawiera wiersz, którego nie da się odczytać ({{detail}}).",
+    "myfund_account_not_mapped": "Wybierz, dokąd importować konto myfund {{detail}}.",
+    "myfund_operation_unassigned": "Wybierz konto dla każdej wpłaty i wypłaty.",
+    "myfund_unknown_account": "Wybrane konto nie należy do tego portfela.",
+    "myfund_asset_kind_invalid": "Wybierz typ waloru {{detail}}."
   }
 }

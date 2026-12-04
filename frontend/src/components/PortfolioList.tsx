@@ -4,7 +4,12 @@ import { Portfolio } from "../../bindings/my-invests/internal/portfolio/models";
 import { Create, List } from "../../bindings/my-invests/internal/portfolio/service";
 import { translateError } from "../i18n";
 
-export function PortfolioList() {
+type Props = {
+  selectedId: number | null;
+  onSelect: (portfolio: Portfolio) => void;
+};
+
+export function PortfolioList({ selectedId, onSelect }: Props) {
   const { t } = useTranslation();
   const [portfolios, setPortfolios] = useState<Portfolio[]>([]);
   const [newName, setNewName] = useState("");
@@ -22,10 +27,11 @@ export function PortfolioList() {
   const handleCreate = async (e: FormEvent) => {
     e.preventDefault();
     try {
-      await Create(newName);
+      const created = await Create(newName);
       setNewName("");
       setError(null);
       await reload();
+      onSelect(created);
     } catch (err) {
       setError(translateError(t, err));
     }
@@ -43,7 +49,15 @@ export function PortfolioList() {
       ) : (
         <ul className="portfolio-list">
           {portfolios.map((p) => (
-            <li key={p.id}>{p.name}</li>
+            <li key={p.id}>
+              <button
+                type="button"
+                className={p.id === selectedId ? "list-item selected" : "list-item"}
+                onClick={() => onSelect(p)}
+              >
+                {p.name}
+              </button>
+            </li>
           ))}
         </ul>
       )}

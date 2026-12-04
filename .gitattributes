@@ -1,0 +1,2 @@
+# Fixtures mirror real exports byte for byte (Windows-1250, CRLF).
+**/testdata/*.csv -text
