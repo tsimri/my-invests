@@ -9,7 +9,7 @@ info:
   productName: "my-invests" # The name of the application
   productIdentifier: "app.myinvests.desktop" # The unique product identifier
   description: "Local-first investment portfolio tracker" # The application description
-  copyright: "© 2026 my-invests contributors" # Copyright text
+  copyright: "© 2026 tsimri" # Copyright text
   comments: "" # Comments
   version: "0.1.0" # The application version
   # cfBundleIconName: "appicon" # The macOS icon name in Assets.car icon bundles (optional)
