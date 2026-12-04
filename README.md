@@ -36,7 +36,7 @@ The builds are not signed, so the system warns you the first time:
 - **macOS:** unzip, move `my-invests.app` to Applications, then right-click it and choose **Open**.
   If macOS says the app is damaged, run `xattr -dr com.apple.quarantine /Applications/my-invests.app`.
 - **Windows:** in the SmartScreen dialog choose **More info → Run anyway**.
-- **Linux:** needs WebKitGTK 4.1 (`libwebkit2gtk-4.1-0` on Debian and Ubuntu).
+- **Linux:** needs GTK 4 and WebKitGTK 6.0 (`libgtk-4-1` and `libwebkitgtk-6.0-4` on Debian and Ubuntu 24.04+).
 
 ## Data and privacy
 
@@ -71,7 +71,7 @@ Requirements: Go 1.26+, Node.js 20+, and the Wails CLI:
 go install github.com/wailsapp/wails/v3/cmd/wails3@v3.1.0
 ```
 
-On Linux you also need `libgtk-3-dev` and `libwebkit2gtk-4.1-dev`.
+On Linux you also need `libgtk-4-dev` and `libwebkitgtk-6.0-dev`.
 
 | Command | What it does |
 |---|---|
