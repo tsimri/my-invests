@@ -113,6 +113,11 @@ button {
 
 .inline-form input {
   flex: 1;
+  min-width: 0;
+}
+
+.sidebar .inline-form {
+  flex-direction: column;
 }
 
 button {

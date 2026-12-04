@@ -4,10 +4,12 @@ import { Account, Kind as AccountKind } from "../../bindings/my-invests/internal
 import { Kind as AssetKind } from "../../bindings/my-invests/internal/asset/models";
 import {
   AccountChoice,
+  AccountPlan,
   AccountSource,
-  ImportRequest,
+  AssetPlan,
   ImportResult,
-  Preview as PreviewModel,
+  OperationPlan,
+  SkippedRow,
 } from "../../bindings/my-invests/internal/myfund/models";
 import { ChooseFile, Import, Preview } from "../../bindings/my-invests/internal/myfund/service";
 import { formatAmount, formatExecutedAt } from "../format";
@@ -19,6 +21,14 @@ const assetKinds = Object.values(AssetKind).filter((k) => k !== AssetKind.$zero)
 // Operations whose account the importer could only guess; the user confirms them.
 const guessedSources = [AccountSource.AccountFromComment, AccountSource.AccountFromNearestTrade, AccountSource.AccountSourceUnavailable];
 
+// Go returns empty slices as null over the bridge; normalize once after loading.
+type LoadedPreview = {
+  accounts: AccountPlan[];
+  assets: AssetPlan[];
+  operations: OperationPlan[];
+  skipped: SkippedRow[];
+};
+
 type Props = {
   portfolioId: number;
   accounts: Account[];
@@ -28,7 +38,7 @@ type Props = {
 export function MyfundImport({ portfolioId, accounts, onClose }: Props) {
   const { t } = useTranslation();
   const [path, setPath] = useState("");
-  const [preview, setPreview] = useState<PreviewModel | null>(null);
+  const [preview, setPreview] = useState<LoadedPreview | null>(null);
   const [accountChoices, setAccountChoices] = useState<Record<string, AccountChoice>>({});
   const [assetKindChoices, setAssetKindChoices] = useState<Record<string, AssetKind>>({});
   const [assignments, setAssignments] = useState<Record<string, string>>({});
@@ -52,7 +62,13 @@ export function MyfundImport({ portfolioId, accounts, onClose }: Props) {
     run(async () => {
       const chosen = await ChooseFile();
       if (!chosen) return;
-      const loaded = await Preview(chosen, portfolioId);
+      const response = await Preview(chosen, portfolioId);
+      const loaded: LoadedPreview = {
+        accounts: response.accounts ?? [],
+        assets: response.assets ?? [],
+        operations: response.operations ?? [],
+        skipped: response.skipped ?? [],
+      };
       setPath(chosen);
       setPreview(loaded);
       setResult(null);
@@ -60,7 +76,7 @@ export function MyfundImport({ portfolioId, accounts, onClose }: Props) {
         Object.fromEntries(
           loaded.accounts.map((a) => [
             a.myfundName,
-            new AccountChoice({ myfundName: a.myfundName, existingAccountId: a.existingAccountId, name: a.myfundName, kind: a.kind }),
+            { myfundName: a.myfundName, existingAccountId: a.existingAccountId, name: a.myfundName, kind: a.kind },
           ]),
         ),
       );
@@ -70,21 +86,19 @@ export function MyfundImport({ portfolioId, accounts, onClose }: Props) {
 
   const startImport = () =>
     run(async () => {
-      const imported = await Import(
-        new ImportRequest({
-          path,
-          portfolioId,
-          accounts: Object.values(accountChoices),
-          assetKinds: assetKindChoices,
-          assignments,
-        }),
-      );
+      const imported = await Import({
+        path,
+        portfolioId,
+        accounts: Object.values(accountChoices),
+        assetKinds: assetKindChoices,
+        assignments,
+      });
       setResult(imported);
       setPreview(null);
     });
 
   const updateAccountChoice = (myfundName: string, change: Partial<AccountChoice>) =>
-    setAccountChoices((prev) => ({ ...prev, [myfundName]: new AccountChoice({ ...prev[myfundName], ...change }) }));
+    setAccountChoices((prev) => ({ ...prev, [myfundName]: { ...prev[myfundName], ...change } }));
 
   if (result) {
     return (
